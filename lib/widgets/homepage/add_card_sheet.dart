@@ -1,44 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:superiper_app/models/loyalty_card.dart';
+import 'package:superiper_app/theme/theme.dart';
+import 'package:superiper_app/widgets/homepage/monogram.dart';
+import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
 
-class NewCardData {
-  const NewCardData({
-    required this.storeName,
-    required this.number,
-    required this.category,
-  });
-
-  final String storeName;
-  final String number;
-  final String category;
-}
-
-/// Apre il popup dal basso. Restituisce i dati della carta, o null se chiuso.
-Future<NewCardData?> showAddCardSheet(BuildContext context) {
-  return showModalBottomSheet<NewCardData>(
+/// Apre il popup dal basso. Restituisce la carta, o null se chiuso.
+/// Se [card] è passata, il popup serve a modificarla.
+Future<LoyaltyCard?> showAddCardSheet(BuildContext context, {LoyaltyCard? card}) {
+  return showModalBottomSheet<LoyaltyCard>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => const AddCardSheet(),
+    builder: (_) => AddCardSheet(card: card),
   );
 }
 
 enum _InputMode { scan, manual }
 
 class AddCardSheet extends StatefulWidget {
-  const AddCardSheet({super.key});
+  const AddCardSheet({super.key, this.card});
+
+  final LoyaltyCard? card;
 
   @override
   State<AddCardSheet> createState() => _AddCardSheetState();
 }
 
 class _AddCardSheetState extends State<AddCardSheet> {
-  static const _categories = ['Spesa', 'Farmacia', 'Abbigliamento', 'Casa', 'Altro'];
-
-  final _store = TextEditingController();
-  final _number = TextEditingController();
+  late final _store = TextEditingController(text: widget.card?.name ?? '');
+  late final _number = TextEditingController(text: widget.card?.code ?? '');
   _InputMode _mode = _InputMode.manual; // TODO: modalità scansione
-  String _category = _categories.first;
+  late String _category = widget.card?.category ?? cardCategories.first;
+  late Color _color = widget.card?.color ?? cardColors.first;
+
+  bool get _isEdit => widget.card != null;
 
   bool get _canSubmit =>
       _store.text.trim().isNotEmpty && _number.text.trim().isNotEmpty;
@@ -51,21 +48,30 @@ class _AddCardSheetState extends State<AddCardSheet> {
   }
 
   void _submit() {
-    Navigator.of(context).pop(
-      NewCardData(
-        storeName: _store.text.trim(),
-        number: _number.text.trim(),
-        category: _category,
-      ),
-    );
+    final old = widget.card;
+    final card = old == null
+        ? LoyaltyCard(
+            name: _store.text.trim(),
+            code: _number.text.trim(),
+            category: _category,
+            color: _color,
+            holder: defaultHolderName.value,
+            addedAt: DateTime.now(),
+          )
+        : old.copyWith(
+            name: _store.text.trim(),
+            code: _number.text.trim(),
+            category: _category,
+            color: _color,
+          );
+    Navigator.of(context).pop(card);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final fieldWidth = MediaQuery.sizeOf(context).width - 48;
-    final hintStyle = TextStyle(fontSize: 14, color: colors.onSurfaceVariant);
-    final valueStyle = TextStyle(fontSize: 14, color: colors.onSurface);
+    final hintStyle = TextStyle(fontSize: 15, color: colors.onSurfaceVariant);
+    final valueStyle = TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.onSurface);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -83,7 +89,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
               // Maniglia
               Center(
                 child: Container(
-                  width: 36,
+                  width: 40,
                   height: 4,
                   decoration: BoxDecoration(
                     color: colors.outline,
@@ -91,47 +97,20 @@ class _AddCardSheetState extends State<AddCardSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
               // Intestazione
-              SizedBox(
-                height: 32,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Aggiungi carta',
-                      style: TextStyle(fontSize: 20, color: colors.onSurface),
-                    ),
-                    Material(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).pop(),
-                        child: SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: Icon(Icons.close_rounded, size: 18, color: colors.onSurface),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _isEdit ? 'Modifica carta' : 'Nuova carta',
+                    style: titleFont(size: 20, weight: FontWeight.w600, color: colors.onSurface),
+                  ),
+                  _CloseButton(onTap: () => Navigator.of(context).pop()),
+                ],
               ),
-              const SizedBox(height: 18),
-
-              // Introduzione
-              Text(
-                'Le tue fedeltà, tutte qui.',
-                style: TextStyle(fontSize: 24, color: colors.onSurface),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Scansiona il codice o inserisci i dati della tua carta.',
-                style: TextStyle(fontSize: 14, height: 1.5, color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
               // Metodo di inserimento
               Container(
@@ -148,7 +127,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
                       child: _Segment(
                         label: 'Scansiona',
                         icon: Icons.document_scanner_outlined,
-                        iconSize: 17,
                         selected: _mode == _InputMode.scan,
                         onTap: () => setState(() => _mode = _InputMode.scan),
                       ),
@@ -158,7 +136,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
                       child: _Segment(
                         label: 'A mano',
                         icon: Icons.edit_outlined,
-                        iconSize: 16,
                         selected: _mode == _InputMode.manual,
                         onTap: () => setState(() => _mode = _InputMode.manual),
                       ),
@@ -166,7 +143,18 @@ class _AddCardSheetState extends State<AddCardSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
+
+              // Anteprima della carta
+              ListenableBuilder(
+                listenable: _store,
+                builder: (context, _) => _Preview(
+                  name: _store.text.trim(),
+                  category: _category,
+                  color: _color,
+                ),
+              ),
+              const SizedBox(height: 16),
 
               // Dati della carta
               _Field(
@@ -179,23 +167,22 @@ class _AddCardSheetState extends State<AddCardSheet> {
                     cursorColor: colors.primary,
                     style: valueStyle,
                     decoration: InputDecoration.collapsed(
-                      hintText: 'Natura',
+                      hintText: 'Es. Natura Bio',
                       hintStyle: hintStyle,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               _Field(
                 label: 'Numero della carta',
-                helper: 'Codice di esempio, non utilizzabile in negozio.',
                 child: _FieldBox(
                   icon: Icons.view_week_outlined,
                   child: TextField(
                     controller: _number,
                     keyboardType: TextInputType.number,
                     cursorColor: colors.primary,
-                    style: valueStyle,
+                    style: valueStyle.copyWith(letterSpacing: 1),
                     decoration: InputDecoration.collapsed(
                       hintText: '9820 4512 7308 64',
                       hintStyle: hintStyle,
@@ -203,44 +190,42 @@ class _AddCardSheetState extends State<AddCardSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
+
+              // Categoria
               _Field(
                 label: 'Categoria',
-                child: PopupMenuButton<String>(
-                  position: PopupMenuPosition.under,
-                  color: colors.surface,
-                  surfaceTintColor: Colors.transparent,
-                  elevation: 2,
-                  constraints: BoxConstraints.tightFor(width: fieldWidth),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: colors.outline),
-                  ),
-                  onSelected: (v) => setState(() => _category = v),
-                  itemBuilder: (_) => [
-                    for (final c in _categories)
-                      PopupMenuItem(value: c, child: Text(c, style: valueStyle)),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in cardCategories)
+                      _Chip(
+                        label: c,
+                        selected: c == _category,
+                        onTap: () => setState(() => _category = c),
+                      ),
                   ],
-                  child: _FieldBox(
-                    icon: Icons.keyboard_arrow_down_rounded,
-                    child: Text(_category, style: valueStyle),
-                  ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
-              // Nota
-              Row(
-                children: [
-                  Icon(Icons.info_outline, size: 15, color: colors.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Puoi modificare questi dettagli quando vuoi.',
-                    style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
-                  ),
-                ],
+              // Colore
+              _Field(
+                label: 'Colore',
+                child: Wrap(
+                  spacing: 10,
+                  children: [
+                    for (final c in cardColors)
+                      _Swatch(
+                        color: c,
+                        selected: c == _color,
+                        onTap: () => setState(() => _color = c),
+                      ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
 
               // Azione principale
               ListenableBuilder(
@@ -248,7 +233,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                 builder: (context, _) => Opacity(
                   opacity: _canSubmit ? 1 : 0.5,
                   child: Material(
-                    color: colors.primary,
+                    color: colors.secondary,
                     borderRadius: BorderRadius.circular(16),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -259,14 +244,18 @@ class _AddCardSheetState extends State<AddCardSheet> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.add, size: 21, color: colors.onPrimary),
+                            Icon(
+                              _isEdit ? Icons.check_rounded : Icons.add_rounded,
+                              size: 22,
+                              color: colors.brightness == Brightness.dark ? colors.onSecondary : colors.tertiary,
+                            ),
                             const SizedBox(width: 10),
                             Text(
-                              'Crea carta',
+                              _isEdit ? 'Salva modifiche' : 'Salva carta',
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: colors.onPrimary,
+                                fontWeight: FontWeight.w700,
+                                color: colors.onSecondary,
                               ),
                             ),
                           ],
@@ -284,25 +273,90 @@ class _AddCardSheetState extends State<AddCardSheet> {
   }
 }
 
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerHighest,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(Icons.close_rounded, size: 20, color: colors.onSurface, semanticLabel: 'Chiudi'),
+        ),
+      ),
+    );
+  }
+}
+
+class _Preview extends StatelessWidget {
+  const _Preview({required this.name, required this.category, required this.color});
+
+  final String name;
+  final String category;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
+    return Container(
+      height: 108,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Monogram(letter: initial, size: 34),
+              const Text('Anteprima', style: TextStyle(fontSize: 12, color: Colors.white70)),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name.isEmpty ? 'Nome negozio' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+              ),
+              Text(category, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.icon,
-    required this.iconSize,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
-  final double iconSize;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = selected ? colors.primary : colors.onSurfaceVariant;
+    final color = selected ? colors.onSurface : colors.onSurfaceVariant;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -310,21 +364,19 @@ class _Segment extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? colors.surface : null,
-          border: selected ? Border.all(color: colors.outline) : null,
           borderRadius: BorderRadius.circular(12),
+          boxShadow: selected
+              ? const [BoxShadow(color: Color(0x1F0B1A2C), blurRadius: 3, offset: Offset(0, 1))]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: iconSize, color: color),
+            Icon(icon, size: 17, color: color),
             const SizedBox(width: 7),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: color,
-              ),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
             ),
           ],
         ),
@@ -333,12 +385,68 @@ class _Segment extends StatelessWidget {
   }
 }
 
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? colors.secondary : colors.surface,
+      shape: StadiumBorder(side: BorderSide(color: selected ? colors.secondary : colors.outline)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? colors.onSecondary : colors.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.color, required this.selected, required this.onTap});
+
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: selected ? Colors.white : color, width: 3),
+          boxShadow: selected ? [BoxShadow(color: color, spreadRadius: 2)] : null,
+        ),
+      ),
+    );
+  }
+}
+
 class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.child, this.helper});
+  const _Field({required this.label, required this.child});
 
   final String label;
   final Widget child;
-  final String? helper;
 
   @override
   Widget build(BuildContext context) {
@@ -348,18 +456,10 @@ class _Field extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: colors.onSurface,
-          ),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.onSurface),
         ),
         const SizedBox(height: 8),
         child,
-        if (helper != null) ...[
-          const SizedBox(height: 8),
-          Text(helper!, style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
-        ],
       ],
     );
   }
@@ -386,7 +486,7 @@ class _FieldBox extends StatelessWidget {
         children: [
           Expanded(child: child),
           const SizedBox(width: 8),
-          Icon(icon, size: 18, color: colors.onSurface),
+          Icon(icon, size: 18, color: colors.onSurfaceVariant),
         ],
       ),
     );

@@ -2,270 +2,310 @@ import 'dart:math' show min;
 
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
-
-class LoyaltyCard {
-  final String name;
-  final String code;
-  final String tagline;
-  final String category;
-  final String holder;
-  final String type;
-  final IconData icon;
-  final Color color;
-  final Color onColor;
-  final bool isFavorite;
-
-  const LoyaltyCard({
-    required this.name,
-    required this.code,
-    this.tagline = '',
-    this.category = '',
-    this.holder = '',
-    this.type = 'Carta fedeltà',
-    this.icon = Icons.eco_outlined,
-    this.color = const Color(0xFFDBEFE3),
-    this.onColor = const Color(0xFF285943),
-    this.isFavorite = false,
-  });
-}
+import 'package:superiper_app/models/loyalty_card.dart';
+import 'package:superiper_app/providers/card_provider.dart';
+import 'package:superiper_app/theme/theme.dart';
+import 'package:superiper_app/utils/brightness.dart';
+import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
+import 'package:superiper_app/widgets/homepage/monogram.dart';
+import 'package:superiper_app/widgets/settings/utils/brightness.dart';
 
 Future<void> showCardDetailsSheet(
   BuildContext context,
-  LoyaltyCard card, {
-  VoidCallback? onEdit,
-}) {
-  return showModalBottomSheet<void>(
+  LoyaltyCard card,
+  CardProvider provider,
+) async {
+  boostBrightnessIfEnabled();
+  await showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true, // copre anche la bottom bar della shell
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     clipBehavior: Clip.antiAlias,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
     ),
-    builder: (sheetContext) => _CardDetailsSheet(
-      card: card,
-      onClose: () => Navigator.of(sheetContext).pop(),
-      onEdit: onEdit == null
-          ? null
-          : () {
-              Navigator.of(sheetContext).pop();
-              onEdit();
-            },
-    ),
+    builder: (_) => _CardDetailsSheet(addedAt: card.addedAt, provider: provider),
   );
+  restoreBrightness();
 }
 
 class _CardDetailsSheet extends StatelessWidget {
-  const _CardDetailsSheet({
-    required this.card,
-    required this.onClose,
-    this.onEdit,
-  });
+  const _CardDetailsSheet({required this.addedAt, required this.provider});
 
-  final LoyaltyCard card;
-  final VoidCallback onClose;
-  final VoidCallback? onEdit;
+  final DateTime addedAt; // identifica la carta nel provider
+  final CardProvider provider;
+
+  void _edit(BuildContext context, LoyaltyCard card) async {
+    final edited = await showAddCardSheet(context, card: card);
+    if (edited != null) provider.updateCard(card, edited);
+  }
+
+  void _delete(BuildContext context, LoyaltyCard card) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminare la carta?'),
+        content: Text('${card.name} verrà rimossa dal portafoglio.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annulla'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Elimina'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      Navigator.of(context).pop();
+      provider.removeCard(card);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 34),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Maniglia
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colors.outline,
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-            const SizedBox(height: 18),
+    return ListenableBuilder(
+      listenable: provider,
+      builder: (context, _) {
+        final card = provider.find(addedAt);
+        if (card == null) return const SizedBox.shrink();
 
-            // Intestazione
-            SizedBox(
-              height: 32,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Dettagli carta',
-                    style: TextStyle(fontSize: 20, color: colors.onSurfaceVariant),
+        return SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 24),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Maniglia
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.outline,
+                    borderRadius: BorderRadius.circular(100),
                   ),
-                  Material(
-                    color: colors.surfaceContainerHighest,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onClose,
-                      child: SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: Icon(Icons.close, size: 18, color: colors.onSurfaceVariant),
-                      ),
+                ),
+                const SizedBox(height: 14),
+
+                // Intestazione
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Dettagli carta',
+                      style: titleFont(size: 20, weight: FontWeight.w600, color: colors.onSurface),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Carta
-            Container(
-              height: 126,
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: card.color,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(card.icon, size: 30, color: card.onColor),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                card.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 29,
-                                  fontWeight: FontWeight.w700,
-                                  color: card.onColor,
-                                ),
-                              ),
-                            ),
-                          ],
+                    Material(
+                      color: colors.surfaceContainerHighest,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).pop(),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(Icons.close_rounded, size: 20, color: colors.onSurface, semanticLabel: 'Chiudi'),
                         ),
                       ),
-                      Icon(
-                        card.isFavorite ? Icons.star : Icons.star_border,
-                        size: 20,
-                        color: card.onColor,
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                // Carta
+                Container(
+                  height: 186,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: card.color,
+                    borderRadius: BorderRadius.circular(24),
                   ),
-                  Row(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(card.tagline,
-                          style: TextStyle(fontSize: 12, color: card.onColor)),
-                      Text(
-                        card.category,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: card.onColor,
-                        ),
+                      Row(
+                        children: [
+                          Monogram(letter: card.initial, size: 44),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  card.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: titleFont(size: 26, color: Colors.white),
+                                ),
+                                const Text(
+                                  'Carta fedeltà',
+                                  style: TextStyle(fontSize: 12, color: Color(0xE0FFFFFF)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Material(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              onPressed: () => provider.toggleFavorite(card),
+                              tooltip: card.isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
+                              icon: Icon(
+                                card.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Codice da mostrare
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              decoration: BoxDecoration(
-                border: Border.all(color: colors.outline),
-                borderRadius: BorderRadius.circular(16),
-                color: Colors.white
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    'Mostra il codice alla cassa',
-                    style: TextStyle(fontSize: 13, color: Colors.black),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: 268,
-                    height: 68,
-                    child: BarcodeWidget(
-                      barcode: Barcode.code128(),
-                      data: card.code.replaceAll(' ', ''),
-                      drawText: false,
-                      color: Colors.black,
-                      backgroundColor: Colors.white, // necessario per lo scanner
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _group(card.code),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Informazioni
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: _Info(label: 'Intestatario', value: card.holder)),
-                  const SizedBox(width: 28),
-                  Expanded(child: _Info(label: 'Tipo di carta', value: card.type)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Modifica
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: Material(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: onEdit,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.edit_outlined, size: 18, color: colors.primary),
-                      SizedBox(width: 8),
-                      Text(
-                        'Modifica carta',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: colors.primary,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              card.category,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                            ),
+                          ),
+                          Text(
+                            '•••• ${card.last4}',
+                            style: const TextStyle(fontSize: 14, letterSpacing: 2, color: Colors.white),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: 16),
+
+                // Codice da mostrare (sempre bianco, serve allo scanner)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: colors.outline),
+                    borderRadius: BorderRadius.circular(20),
+                    color: Colors.white,
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Mostra il codice alla cassa',
+                        style: TextStyle(fontSize: 13, color: Color(0xFF4F5F6E)),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: 268,
+                        height: 76,
+                        child: BarcodeWidget(
+                          barcode: Barcode.code128(),
+                          data: card.code.replaceAll(' ', ''),
+                          drawText: false,
+                          color: Colors.black,
+                          backgroundColor: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _group(card.code),
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2,
+                          color: Colors.black,
+                        ),
+                      ),
+                      if (autoMaxBrightness.value) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDDF5EE),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.wb_sunny_outlined, size: 14, color: Color(0xFF075C4C)),
+                              SizedBox(width: 6),
+                              Text(
+                                'Luminosità al massimo',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF075C4C)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Informazioni
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _Info(label: 'Intestatario', value: card.holder.isEmpty ? '—' : card.holder)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _Info(label: 'Categoria', value: card.category)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _Info(label: 'Aggiunta il', value: _date(card.addedAt))),
+                  ],
+                ),
+                const SizedBox(height: 22),
+
+                // Modifica
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: () => _edit(context, card),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: colors.brightness == Brightness.dark ? colors.onSecondary : colors.tertiary,
+                    ),
+                    label: const Text('Modifica carta'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.secondary,
+                      foregroundColor: colors.onSecondary,
+                      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: TextButton(
+                    onPressed: () => _delete(context, card),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.error,
+                      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    child: const Text('Elimina carta'),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -277,18 +317,17 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 6),
+        Text(label, style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant)),
+        const SizedBox(height: 4),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.onSurface),
         ),
       ],
     );
@@ -301,3 +340,7 @@ String _group(String code) {
     for (var i = 0; i < c.length; i += 4) c.substring(i, min(i + 4, c.length)),
   ].join(' ');
 }
+
+const _months = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+
+String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';

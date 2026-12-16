@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/router/router.dart';
+import 'package:superiper_app/widgets/bottom_bar.dart';
+import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -12,7 +14,7 @@ class _AppShellState extends State<AppShell> {
   final _navKey = GlobalKey<NavigatorState>();
   int _index = 0;
 
-  static const _tabs = [AppRoutes.homepage,AppRoutes.favorites,AppRoutes.setting];
+  static const _tabs = [AppRoutes.homepage, AppRoutes.setting];
 
   void _onTap(int i) {
     if (i == _index) return;
@@ -20,35 +22,26 @@ class _AppShellState extends State<AppShell> {
     _navKey.currentState!.pushReplacementNamed(_tabs[i]);
   }
 
+  void _onAdd() async {
+    final card = await showAddCardSheet(context);
+    if (card == null) return;
+    AppRoutes.cardProvider.addCard(card);
+    // dopo il salvataggio torna sulle carte
+    _onTap(0);
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       body: Navigator(
         key: _navKey,
         initialRoute: AppRoutes.homepage,
         onGenerateRoute: AppRoutes.onGenerateTab,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _onTap,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.credit_card_outlined),
-            selectedIcon: Icon(Icons.credit_card),
-            label: 'Carte',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.star_outline_outlined),
-            selectedIcon: Icon(Icons.star),
-            label: 'Preferiti',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Impostazioni',
-          ),
-        ],
+      bottomNavigationBar: BottomBar(
+        index: _index,
+        onTap: _onTap,
+        onAdd: _onAdd,
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/widgets/app_bar.dart';
+import 'package:superiper_app/widgets/brand_logo.dart';
 import 'package:superiper_app/widgets/settings/brightness_selector.dart';
 import 'package:superiper_app/widgets/settings/setting_group.dart';
 import 'package:superiper_app/widgets/settings/setting_tile.dart';
@@ -14,108 +15,88 @@ class Settings extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: StandardAppBar(
+      appBar: const StandardAppBar(
         title: 'Impostazioni',
-        subtitle: 'Personalizza l\'aspetto e il comportamento dell\'app',
+        subtitle: 'Aspetto e comportamento dell\'app',
       ),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
-          const SizedBox(height: 20),
+          const SettingsGroup(
+            title: 'Aspetto',
+            children: [
+              SettingTile(
+                title: 'Tema',
+                subtitle: 'Scegli l\'aspetto dell\'app',
+                icon: Icons.contrast_rounded,
+                columnChild: ThemeSelector(),
+              ),
+            ],
+          ),
+          const SettingsGroup(
+            title: 'Carte',
+            children: [
+              SettingTile(
+                title: 'Luminosità automatica',
+                subtitle: 'Al massimo quando mostri il codice',
+                icon: Icons.wb_sunny_outlined,
+                rowChild: BrightnessSelector(),
+              ),
+              SettingTile(
+                title: 'Intestatario predefinito',
+                subtitle: 'Proposto per le nuove carte',
+                icon: Icons.person_outline,
+                rowChild: DefaultHolderSelector(),
+              ),
+            ],
+          ),
+
+          // Informazioni sull'app
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+            child: Text(
+              'INFORMAZIONI SULL\'APP',
+              style: TextStyle(
+                fontSize: 12,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w700,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0B1A2C),
+              borderRadius: BorderRadius.circular(20),
+              border: colors.brightness == Brightness.dark ? Border.all(color: colors.outline) : null,
+            ),
+            child: const Row(
               children: [
-                Text(
-                  'Aspetto',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                BrandIcon(size: 52),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BrandLogo(showIcon: false, textSize: 20, onDark: true),
+                      Text(
+                        'Tutte le tue carte. Un solo posto.',
+                        style: TextStyle(fontSize: 12, color: Color(0xFFB8C7D3)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                const SettingsGroup(
-                  children: [
-                    SettingTile(
-                      title: 'Tema',
-                      subtitle: 'Scegli l\'aspetto dell\'app',
-                      icon: Icons.palette_outlined,
-                      columnChild: ThemeSelector(),
-                    ),
-                  ],
-                ),
+                Text('v1.0.0', style: TextStyle(fontSize: 12, color: Color(0xFFB8C7D3))),
               ],
             ),
           ),
-          const SizedBox(height: 24),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Carte',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const SettingsGroup(
-                  children: [
-                    SettingTile(
-                      title: 'Luminosità automatica',
-                      subtitle: 'Aumenta quando mostri una carta',
-                      icon: Icons.wb_sunny_outlined,
-                      rowChild: BrightnessSelector(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Preferenze',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const SettingsGroup(
-                  children: [
-                    SettingTile(
-                      title: 'Intestatario predefinito',
-                      subtitle: 'Per le nuove carte salvate',
-                      icon: Icons.person_outline,
-                      rowChild: DefaultHolderSelector(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Informazioni sull\'app',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            child: Text(
+              'Le carte sono salvate solo su questo dispositivo.',
+              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
             ),
           ),
         ],

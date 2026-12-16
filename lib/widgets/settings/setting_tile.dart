@@ -19,20 +19,19 @@ class SettingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
           Text(
             subtitle!,
-            style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
           ),
         ],
       ],
@@ -45,11 +44,16 @@ class SettingTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 24,
-                child: Icon(icon, size: 24, color: cs.onSurfaceVariant),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: cs.primary),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(child: header),
               if (rowChild != null) ...[const SizedBox(width: 12), rowChild!],
             ],
