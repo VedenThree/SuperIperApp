@@ -26,20 +26,39 @@ Future<void> showCardDetailsSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
     ),
-    builder: (_) => _CardDetailsSheet(addedAt: card.addedAt, provider: provider),
+    builder: (_) => _CardDetailsSheet(code: card.code, provider: provider),
   );
   restoreBrightness();
 }
 
-class _CardDetailsSheet extends StatelessWidget {
-  const _CardDetailsSheet({required this.addedAt, required this.provider});
+class _CardDetailsSheet extends StatefulWidget {
+  const _CardDetailsSheet({required this.code, required this.provider});
 
-  final DateTime addedAt; // identifica la carta nel provider
+  final String code;
   final CardProvider provider;
+
+  @override
+  State<_CardDetailsSheet> createState() => _CardDetailsSheetState();
+}
+
+class _CardDetailsSheetState extends State<_CardDetailsSheet> {
+  // il codice identifica la carta nel provider e cambia se viene modificato
+  late String _code = widget.code;
+
+  CardProvider get provider => widget.provider;
 
   void _edit(BuildContext context, LoyaltyCard card) async {
     final edited = await showAddCardSheet(context, card: card);
-    if (edited != null) provider.updateCard(card, edited);
+    if (edited == null) return;
+    provider.updateCard(
+      card.code,
+      name: edited.name,
+      code: edited.code,
+      category: edited.category,
+      holder: edited.holder,
+      color: edited.color,
+    );
+    setState(() => _code = edited.code);
   }
 
   void _delete(BuildContext context, LoyaltyCard card) async {
@@ -62,7 +81,7 @@ class _CardDetailsSheet extends StatelessWidget {
     );
     if (ok == true && context.mounted) {
       Navigator.of(context).pop();
-      provider.removeCard(card);
+      provider.deleteCard(card.code);
     }
   }
 
@@ -73,7 +92,7 @@ class _CardDetailsSheet extends StatelessWidget {
     return ListenableBuilder(
       listenable: provider,
       builder: (context, _) {
-        final card = provider.find(addedAt);
+        final card = provider.find(_code);
         if (card == null) return const SizedBox.shrink();
 
         return SafeArea(
@@ -146,9 +165,9 @@ class _CardDetailsSheet extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: titleFont(size: 26, color: Colors.white),
                                 ),
-                                const Text(
-                                  'Carta fedeltà',
-                                  style: TextStyle(fontSize: 12, color: Color(0xE0FFFFFF)),
+                                Text(
+                                  card.type,
+                                  style: const TextStyle(fontSize: 12, color: Color(0xE0FFFFFF)),
                                 ),
                               ],
                             ),
@@ -157,7 +176,7 @@ class _CardDetailsSheet extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.16),
                             shape: const CircleBorder(),
                             child: IconButton(
-                              onPressed: () => provider.toggleFavorite(card),
+                              onPressed: () => provider.toggleFavorite(card.code),
                               tooltip: card.isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
                               icon: Icon(
                                 card.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -263,7 +282,7 @@ class _CardDetailsSheet extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(child: _Info(label: 'Categoria', value: card.category)),
                     const SizedBox(width: 12),
-                    Expanded(child: _Info(label: 'Aggiunta il', value: _date(card.addedAt))),
+                    Expanded(child: _Info(label: 'Aggiunta il', value: card.addedAt == null ? '—' : _date(card.addedAt!))),
                   ],
                 ),
                 const SizedBox(height: 22),

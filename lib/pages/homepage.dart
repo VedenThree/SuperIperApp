@@ -43,7 +43,9 @@ class _HomePageState extends State<HomePage> {
     if (_sortByName) {
       result.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     } else {
-      result.sort((a, b) => b.addedAt.compareTo(a.addedAt));
+      // le carte di esempio (senza data) vanno in fondo
+      final old = DateTime(2000);
+      result.sort((a, b) => (b.addedAt ?? old).compareTo(a.addedAt ?? old));
     }
     return result;
   }
@@ -65,7 +67,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _toggleFavorite(LoyaltyCard card) {
-    widget.cardProvider.toggleFavorite(card);
+    widget.cardProvider.toggleFavorite(card.code);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(card.isFavorite

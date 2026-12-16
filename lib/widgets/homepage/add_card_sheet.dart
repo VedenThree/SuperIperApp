@@ -31,8 +31,13 @@ class AddCardSheet extends StatefulWidget {
 class _AddCardSheetState extends State<AddCardSheet> {
   late final _store = TextEditingController(text: widget.card?.name ?? '');
   late final _number = TextEditingController(text: widget.card?.code ?? '');
+  late final _holder = TextEditingController(
+    text: widget.card?.holder ?? defaultHolderName.value,
+  );
   _InputMode _mode = _InputMode.manual; // TODO: modalità scansione
-  late String _category = widget.card?.category ?? cardCategories.first;
+  late String _category = cardCategories.contains(widget.card?.category)
+      ? widget.card!.category
+      : cardCategories.first;
   late Color _color = widget.card?.color ?? cardColors.first;
 
   bool get _isEdit => widget.card != null;
@@ -44,6 +49,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
   void dispose() {
     _store.dispose();
     _number.dispose();
+    _holder.dispose();
     super.dispose();
   }
 
@@ -55,7 +61,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
             code: _number.text.trim(),
             category: _category,
             color: _color,
-            holder: defaultHolderName.value,
+            holder: _holder.text.trim(),
             addedAt: DateTime.now(),
           )
         : old.copyWith(
@@ -63,6 +69,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
             code: _number.text.trim(),
             category: _category,
             color: _color,
+            holder: _holder.text.trim(),
           );
     Navigator.of(context).pop(card);
   }
@@ -185,6 +192,23 @@ class _AddCardSheetState extends State<AddCardSheet> {
                     style: valueStyle.copyWith(letterSpacing: 1),
                     decoration: InputDecoration.collapsed(
                       hintText: '9820 4512 7308 64',
+                      hintStyle: hintStyle,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              _Field(
+                label: 'Intestatario',
+                child: _FieldBox(
+                  icon: Icons.person_outline,
+                  child: TextField(
+                    controller: _holder,
+                    textCapitalization: TextCapitalization.words,
+                    cursorColor: colors.primary,
+                    style: valueStyle,
+                    decoration: InputDecoration.collapsed(
+                      hintText: 'Nome e cognome',
                       hintStyle: hintStyle,
                     ),
                   ),

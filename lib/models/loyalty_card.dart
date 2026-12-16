@@ -4,18 +4,20 @@ class LoyaltyCard {
   final String name;
   final String code;
   final String category;
-  final Color color;
   final String holder;
-  final DateTime addedAt;
+  final String type;
+  final Color color;
+  final DateTime? addedAt; // null per le carte di esempio
   final bool isFavorite;
 
   const LoyaltyCard({
     required this.name,
     required this.code,
-    required this.category,
-    required this.color,
-    required this.holder,
-    required this.addedAt,
+    this.category = '',
+    this.holder = '',
+    this.type = 'Carta fedeltà',
+    this.color = const Color(0xFF0B7A65),
+    this.addedAt,
     this.isFavorite = false,
   });
 
@@ -30,16 +32,18 @@ class LoyaltyCard {
     String? name,
     String? code,
     String? category,
-    Color? color,
     String? holder,
+    String? type,
+    Color? color,
     bool? isFavorite,
   }) {
     return LoyaltyCard(
       name: name ?? this.name,
       code: code ?? this.code,
       category: category ?? this.category,
-      color: color ?? this.color,
       holder: holder ?? this.holder,
+      type: type ?? this.type,
+      color: color ?? this.color,
       addedAt: addedAt,
       isFavorite: isFavorite ?? this.isFavorite,
     );
