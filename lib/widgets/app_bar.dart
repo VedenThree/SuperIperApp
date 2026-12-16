@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:superiper_app/theme/theme.dart';
 
 class StandardAppBar extends StatelessWidget implements PreferredSizeWidget {
   const StandardAppBar({
@@ -16,28 +17,27 @@ class StandardAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      toolbarHeight: 72,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: 84,
+      titleSpacing: 20,
       automaticallyImplyLeading: false,
-      title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
-            ),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colors.onSurfaceVariant),
-            ),
-          ],
-        ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: titleFont(size: 30, color: colors.onSurface).copyWith(letterSpacing: -0.5),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: TextStyle(fontSize: 14, color: colors.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(84);
 }

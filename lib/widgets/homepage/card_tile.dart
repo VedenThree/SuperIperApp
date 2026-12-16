@@ -1,43 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:superiper_app/models/loyalty_card.dart';
+import 'package:superiper_app/widgets/homepage/monogram.dart';
 
 class CardTile extends StatelessWidget {
   const CardTile({
     super.key,
-    required this.name,
+    required this.card,
     required this.onTap,
-    this.icon = Icons.credit_card,
-    this.accentColor,
+    required this.onLongPress,
+    this.favorite = false,
   });
 
-  final String name;
+  final LoyaltyCard card;
   final VoidCallback onTap;
-  final IconData icon;
-  final Color? accentColor;
+  final VoidCallback onLongPress;
+  final bool favorite; // versione grande della fila "Preferiti"
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    const white = Colors.white;
+    const faded = Color(0xE0FFFFFF);
 
-    return Card(
+    return Material(
+      color: card.color,
+      borderRadius: BorderRadius.circular(favorite ? 20 : 18),
       clipBehavior: Clip.antiAlias,
-      color: colors.surfaceContainerHighest,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(favorite ? 16 : 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: accentColor ?? colors.primary),
-              Text(
-                name,
-                style: Theme.of(context).textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Monogram(letter: card.initial, size: favorite ? 34 : 30),
+                  if (favorite)
+                    const Icon(Icons.star_rounded, size: 20, color: white)
+                  else
+                    Text(card.last4, style: const TextStyle(fontSize: 11, letterSpacing: 1, color: faded)),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: favorite ? 16 : 14,
+                      fontWeight: FontWeight.w700,
+                      color: white,
+                    ),
+                  ),
+                  Text(
+                    favorite ? '•••• ${card.last4}' : card.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, letterSpacing: favorite ? 1 : 0, color: faded),
+                  ),
+                ],
               ),
             ],
           ),

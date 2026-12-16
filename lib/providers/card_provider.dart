@@ -17,6 +17,21 @@ class CardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<LoyaltyCard> get cards => List.unmodifiable(_cards);
+
+  List<LoyaltyCard> get favorites =>
+      _cards.where((c) => c.isFavorite).toList(growable: false);
+
+  bool isFavorite(String code) =>
+      _cards.any((c) => c.code == code && c.isFavorite);
+
+  LoyaltyCard? find(String code) {
+    for (final c in _cards) {
+      if (c.code == code) return c;
+    }
+    return null;
+  }
+
   Future<bool> addCard(LoyaltyCard card) async {
     try {
       await _repository.insert(card);
@@ -29,31 +44,30 @@ class CardProvider extends ChangeNotifier {
     return true;
   }
 
-  List<LoyaltyCard> get cards => List.unmodifiable(_cards);
-
-  List<LoyaltyCard> get favorites =>
-      _cards.where((c) => c.isFavorite).toList(growable: false);
-
-  bool isFavorite(String code) =>
-      _cards.any((c) => c.code == code && c.isFavorite);
-
-  void updateCard(
+  Future<void> updateCard(
     String originalCode, {
     String? name,
     String? code,
     String? category,
     String? holder,
     String? type,
-    IconData? icon,
-    Color? color,
-    Color? onColor,
-    bool? isFavorite,
     String? barcodeFormat,
+    Color? color,
+    bool? isFavorite,
   }) async {
     final i = _cards.indexWhere((c) => c.code == originalCode);
     if (i == -1) return;
 
-    final updated = _cards[i].copyWith(/* ...come prima */);
+    final updated = _cards[i].copyWith(
+      name: name,
+      code: code,
+      category: category,
+      holder: holder,
+      type: type,
+      barcodeFormat: barcodeFormat,
+      color: color,
+      isFavorite: isFavorite,
+    );
     await _repository.update(originalCode, updated);
     _cards[i] = updated;
     notifyListeners();

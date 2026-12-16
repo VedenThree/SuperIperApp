@@ -1,63 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/theme/theme_controller.dart';
-import 'package:superiper_app/widgets/segments.dart';
 
 class ThemeSelector extends StatelessWidget {
   const ThemeSelector({super.key});
 
-  static const double _gap = 4;
-
-  static const _options = [
-    (
-      mode: ThemeMode.system,
-      label: 'Sistema',
-      icon: Icons.brightness_auto_outlined,
-      size: 17.0,
-    ),
-    (
-      mode: ThemeMode.dark,
-      label: 'Scuro',
-      icon: Icons.dark_mode_outlined,
-      size: 16.0,
-    ),
-    (
-      mode: ThemeMode.light,
-      label: 'Chiaro',
-      icon: Icons.light_mode_outlined,
-      size: 16.0,
-    ),
-  ];
+  static const _options = {
+    ThemeMode.system: 'Sistema',
+    ThemeMode.light: 'Chiaro',
+    ThemeMode.dark: 'Scuro',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
 
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeMode,
       builder: (context, mode, _) {
         return Container(
-          width: double.infinity,
-          height: 48,
+          height: 44,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
+            color: cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < _options.length; i++) ...[
-                if (i > 0) const SizedBox(width: _gap),
+              for (final entry in _options.entries)
                 Expanded(
-                  child: Segment(
-                    label: _options[i].label,
-                    icon: _options[i].icon,
-                    iconSize: _options[i].size,
-                    selected: mode == _options[i].mode,
-                    onTap: () => themeMode.value = _options[i].mode,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => themeMode.value = entry.key,
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: entry.key == mode ? cs.surface : null,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: entry.key == mode
+                            ? const [BoxShadow(color: Color(0x1F0B1A2C), blurRadius: 3, offset: Offset(0, 1))]
+                            : null,
+                      ),
+                      child: Text(
+                        entry.value,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: entry.key == mode ? cs.onSurface : cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ],
             ],
           ),
         );
@@ -65,5 +58,3 @@ class ThemeSelector extends StatelessWidget {
     );
   }
 }
-
-

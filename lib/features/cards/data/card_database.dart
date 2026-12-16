@@ -7,7 +7,7 @@ class CardDatabase {
   static final CardDatabase instance = CardDatabase._();
 
   static const String _databaseName = 'ards.db';
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 3;
 
   Database? _database;
 
@@ -33,6 +33,7 @@ class CardDatabase {
         category TEXT NOT NULL DEFAULT 'Spesa',
         holder TEXT NOT NULL DEFAULT '',
         is_favorite INTEGER NOT NULL DEFAULT 0,
+        color INTEGER NOT NULL DEFAULT 4278942309,
         UNIQUE(barcode, barcode_format)
       )
     ''');
@@ -44,6 +45,12 @@ class CardDatabase {
           );
           await db.execute(
             'ALTER TABLE cards ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0',
+          );
+        }
+        if (oldVersion < 3) {
+          // colore della carta (default: verde del brand 0xFF0B7A65)
+          await db.execute(
+            'ALTER TABLE cards ADD COLUMN color INTEGER NOT NULL DEFAULT 4278942309',
           );
         }
       },

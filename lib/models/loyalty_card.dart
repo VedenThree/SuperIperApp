@@ -7,9 +7,8 @@ class LoyaltyCard {
   final String holder;
   final String type;
   final String barcodeFormat;
-  final IconData icon;
   final Color color;
-  final Color onColor;
+  final DateTime? addedAt;
   final bool isFavorite;
 
   const LoyaltyCard({
@@ -19,11 +18,17 @@ class LoyaltyCard {
     this.holder = '',
     this.type = 'Carta fedeltà',
     this.barcodeFormat = 'CODE_128',
-    this.icon = Icons.eco_outlined,
-    this.color = const Color(0xFFDBEFE3),
-    this.onColor = const Color(0xFF285943),
+    this.color = const Color(0xFF0B7A65),
+    this.addedAt,
     this.isFavorite = false,
   });
+
+  String get initial => name.isEmpty ? '?' : name[0].toUpperCase();
+
+  String get last4 {
+    final c = code.replaceAll(' ', '');
+    return c.length <= 4 ? c : c.substring(c.length - 4);
+  }
 
   LoyaltyCard copyWith({
     String? name,
@@ -32,21 +37,19 @@ class LoyaltyCard {
     String? holder,
     String? type,
     String? barcodeFormat,
-    IconData? icon,
     Color? color,
-    Color? onColor,
     bool? isFavorite,
-  }) =>
-      LoyaltyCard(
-        name: name ?? this.name,
-        code: code ?? this.code,
-        category: category ?? this.category,
-        holder: holder ?? this.holder,
-        type: type ?? this.type,
-        barcodeFormat: barcodeFormat ?? this.barcodeFormat,
-        icon: icon ?? this.icon,
-        color: color ?? this.color,
-        onColor: onColor ?? this.onColor,
-        isFavorite: isFavorite ?? this.isFavorite,
-      );
+  }) {
+    return LoyaltyCard(
+      name: name ?? this.name,
+      code: code ?? this.code,
+      category: category ?? this.category,
+      holder: holder ?? this.holder,
+      type: type ?? this.type,
+      barcodeFormat: barcodeFormat ?? this.barcodeFormat,
+      color: color ?? this.color,
+      addedAt: addedAt,
+      isFavorite: isFavorite ?? this.isFavorite,
+    );
+  }
 }

@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/providers/card_provider.dart';
-import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
-import 'package:superiper_app/widgets/homepage/card_detail_sheet.dart';
-
 import 'card_tile.dart';
 
 class CardGrid extends StatelessWidget {
   final List<LoyaltyCard> cards;
-  final CardProvider cardProvider;
+  final ValueChanged<LoyaltyCard> onTap;
+  final ValueChanged<LoyaltyCard> onLongPress;
 
   const CardGrid({
     super.key,
     required this.cards,
-    required this.cardProvider,
+    required this.onTap,
+    required this.onLongPress,
   });
 
   @override
@@ -21,9 +19,9 @@ class CardGrid extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     if (cards.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: Center(
           child: Text(
             'Nessuna carta trovata',
             style: TextStyle(color: colors.onSurfaceVariant),
@@ -32,34 +30,26 @@ class CardGrid extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          mainAxisExtent: 110,
-        ),
-        itemCount: cards.length,
-        itemBuilder: (context, index) {
-          final card = cards[index];
-          return CardTile(
-            name: card.name,
-            icon: Icons.credit_card,
-            onTap: () => showCardDetailsSheet(
-              context,
-              card,
-              provider: cardProvider,
-              onEdit: () => showEditCardSheet(
-                context,
-                card,
-                provider: cardProvider,
-              ),
-            ),
-          );
-        },
+    return GridView.builder(
+      // la pagina scorre già: la griglia non deve scorrere da sola
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: 104,
       ),
+      itemCount: cards.length,
+      itemBuilder: (context, index) {
+        final card = cards[index];
+        return CardTile(
+          card: card,
+          onTap: () => onTap(card),
+          onLongPress: () => onLongPress(card),
+        );
+      },
     );
   }
 }

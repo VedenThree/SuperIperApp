@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
 
 import 'card_database.dart';
@@ -20,6 +21,8 @@ class CardRepository {
             barcodeFormat: r['barcode_format'] as String,
             category: r['category'] as String,
             holder: r['holder'] as String,
+            color: Color(r['color'] as int),
+            addedAt: DateTime.parse(r['created_at'] as String),
             isFavorite: (r['is_favorite'] as int) == 1,
           ),
         )
@@ -32,6 +35,7 @@ class CardRepository {
     'barcode_format': c.barcodeFormat,
     'category': c.category,
     'holder': c.holder,
+    'color': c.color.toARGB32(),
     'is_favorite': c.isFavorite ? 1 : 0,
   };
 
@@ -39,7 +43,7 @@ class CardRepository {
     final db = await _database.database;
     await db.insert('cards', {
       ..._values(card),
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': (card.addedAt ?? DateTime.now()).toIso8601String(),
     });
   }
 

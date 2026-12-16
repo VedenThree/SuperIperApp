@@ -16,25 +16,40 @@ class CardSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Container(
+        height: 50,
+        padding: const EdgeInsets.only(left: 16, right: 4),
         decoration: BoxDecoration(
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(28),
+          color: colors.surface,
+          border: Border.all(color: colors.outline),
+          borderRadius: BorderRadius.circular(16),
         ),
-        child: SearchBar(
-          controller: controller,
-          hintText: 'Cerca una carta',
-          leading: const Icon(Icons.search),
-          elevation: const WidgetStatePropertyAll(0),
-          onChanged: onChanged,
-          trailing: [
+        child: Row(
+          children: [
+            Icon(Icons.search, size: 20, color: colors.onSurfaceVariant),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                cursorColor: colors.primary,
+                style: TextStyle(fontSize: 15, color: colors.onSurface),
+                decoration: InputDecoration.collapsed(
+                  hintText: 'Cerca una carta',
+                  hintStyle: TextStyle(fontSize: 15, color: colors.onSurfaceVariant),
+                ),
+              ),
+            ),
             if (query.isNotEmpty)
-              IconButton(icon: const Icon(Icons.close), onPressed: onClear),
+              IconButton(
+                icon: Icon(Icons.close, size: 20, color: colors.onSurfaceVariant),
+                tooltip: 'Cancella ricerca',
+                onPressed: onClear,
+              ),
           ],
         ),
       ),

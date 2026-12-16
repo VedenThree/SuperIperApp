@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/pages/homepage.dart';
-import 'package:superiper_app/pages/favorites.dart';
 import 'package:superiper_app/pages/settings.dart';
 import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/shell.dart';
@@ -9,10 +8,9 @@ class AppRoutes {
   static const root = '/';
   static const homepage = '/homepage';
   static const setting = '/settings';
-  static const favorites = '/favorites';
 
-  // creato una sola volta per tutta l'app
-  static final CardProvider cardProvider = CardProvider()..load();
+  // creato una sola volta per tutta l'app (i test possono sostituirlo)
+  static CardProvider cardProvider = CardProvider()..load();
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -30,8 +28,6 @@ class AppRoutes {
     switch (settings.name) {
       case setting:
         page = const Settings();
-      case favorites:
-        page = Favorites( cardProvider: cardProvider);
       case homepage:
       default:
         page = HomePage(cardProvider: cardProvider);
