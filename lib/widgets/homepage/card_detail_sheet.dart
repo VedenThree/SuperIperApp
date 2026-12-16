@@ -96,6 +96,10 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
         final card = provider.find(_code);
         if (card == null) return const SizedBox.shrink();
 
+        final data = card.code.replaceAll(' ', '');
+        final barcode = barcodeForFormat(card.barcodeFormat, data);
+        final isSquare = _squareBarcodes.contains(barcode.name);
+
         return SafeArea(
           top: false,
           minimum: const EdgeInsets.only(bottom: 24),
@@ -229,11 +233,11 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                       ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        width: _isSquare(card.barcodeFormat) ? 150 : 268,
-                        height: _isSquare(card.barcodeFormat) ? 150 : 76,
+                        width: isSquare ? 150 : 268,
+                        height: isSquare ? 150 : 76,
                         child: BarcodeWidget(
-                          barcode: _barcodeFor(card),
-                          data: card.code.replaceAll(' ', ''),
+                          barcode: barcode,
+                          data: data,
                           drawText: false,
                           color: Colors.black,
                           backgroundColor: Colors.white,
@@ -241,7 +245,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        _group(card.code),
+                        groupCode(card.code, card.barcodeFormat),
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w600,
@@ -354,10 +358,12 @@ class _Info extends StatelessWidget {
   }
 }
 
-/// Il codice da disegnare per il formato letto dallo scanner.
-/// Se il formato non è noto o il numero non è valido, usa il Code 128.
-Barcode _barcodeFor(LoyaltyCard card) {
-  final barcode = switch (card.barcodeFormat) {
+const _squareBarcodes = {'QR-Code', 'Data Matrix', 'Aztec'};
+
+/// Il simbolo da disegnare per il formato salvato. Se il formato non è
+/// supportato o il codice non è valido per quel formato, usa il Code 128.
+Barcode barcodeForFormat(String format, String data) {
+  final barcode = switch (format) {
     'ean13' => Barcode.ean13(),
     'ean8' => Barcode.ean8(),
     'upcA' => Barcode.upcA(),
@@ -365,24 +371,39 @@ Barcode _barcodeFor(LoyaltyCard card) {
     'code39' => Barcode.code39(),
     'code93' => Barcode.code93(),
     'codabar' => Barcode.codabar(),
-    'itf' => Barcode.itf(),
+    'itf' || 'itf14' || 'itf2of5' => Barcode.itf(),
     'qrCode' => Barcode.qrCode(),
     'dataMatrix' => Barcode.dataMatrix(),
-    'aztec' => Barcode.aztec(),
     'pdf417' => Barcode.pdf417(),
+    'aztec' => Barcode.aztec(),
     _ => Barcode.code128(),
   };
-  return barcode.isValid(card.code.replaceAll(' ', '')) ? barcode : Barcode.code128();
+
+  return barcode.isValid(data) ? barcode : Barcode.code128();
 }
 
-bool _isSquare(String format) =>
-    format == 'qrCode' || format == 'dataMatrix' || format == 'aztec';
-
-String _group(String code) {
+/// Il codice diviso come è stampato sulla carta per i formati a lunghezza
+/// fissa, altrimenti a gruppi di 4.
+String groupCode(String code, String format) {
   final c = code.replaceAll(' ', '');
-  return [
-    for (var i = 0; i < c.length; i += 4) c.substring(i, min(i + 4, c.length)),
-  ].join(' ');
+
+  final groups = switch ((format, c.length)) {
+    ('ean13', 13) => const [1, 6, 6],
+    ('ean8', 8) => const [4, 4],
+    ('upcA', 12) => const [1, 5, 5, 1],
+    _ => null,
+  };
+
+  if (groups == null) {
+    return [
+      for (var i = 0; i < c.length; i += 4)
+        c.substring(i, min(i + 4, c.length)),
+    ].join(' ');
+  }
+
+  var start = 0;
+  return [for (final length in groups) c.substring(start, start += length)]
+      .join(' ');
 }
 
 const _months = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
