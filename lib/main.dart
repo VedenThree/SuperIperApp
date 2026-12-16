@@ -33,14 +33,14 @@ class MyApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeMode,
       builder: (context, mode, _) => MaterialApp(
-        debugShowCheckedModeBanner: true, //da togliere dopo
+        debugShowCheckedModeBanner: false,
 
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: mode,
         initialRoute: AppRoutes.root,
         onGenerateRoute: AppRoutes.onGenerateRoute,
-        title: 'APP',
+        title: 'FedelTea',
       ),
     );
   }
