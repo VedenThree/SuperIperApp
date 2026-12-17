@@ -7,7 +7,7 @@ import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/utils/brightness.dart';
 import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
-import 'package:superiper_app/widgets/homepage/store_badge.dart';
+import 'package:superiper_app/widgets/homepage/store_logo.dart';
 import 'package:superiper_app/widgets/settings/utils/brightness.dart';
 
 Future<void> showCardDetailsSheet(
@@ -137,75 +137,51 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                 const SizedBox(height: 14),
 
                 // Carta
-                Container(
-                  height: 186,
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: card.displayColor,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          StoreBadge(store: card.store, name: card.name, size: 44),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  card.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: titleFont(size: 26, color: Colors.white),
-                                ),
-                                Text(
-                                  card.type,
-                                  style: const TextStyle(fontSize: 12, color: Color(0xE0FFFFFF)),
-                                ),
-                              ],
+                Builder(builder: (context) {
+                  final color = card.displayColor;
+                  final fg = onCardColor(color);
+                  return Container(
+                    height: 186,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(24),
+                      border: isLightCard(color) ? Border.all(color: colors.outline) : null,
+                    ),
+                    child: Stack(
+                      children: [
+                        // solo il logo, al centro
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 34),
+                            child: StoreLogo(
+                              store: card.store,
+                              name: card.name,
+                              background: color,
+                              textSize: 28,
                             ),
                           ),
-                          Material(
-                            color: Colors.white.withValues(alpha: 0.16),
+                        ),
+                        Positioned(
+                          top: 12,
+                          right: 12,
+                          child: Material(
+                            color: fg.withValues(alpha: 0.14),
                             shape: const CircleBorder(),
                             child: IconButton(
                               onPressed: () => provider.toggleFavorite(card.code),
                               tooltip: card.isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
                               icon: Icon(
                                 card.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
-                                color: Colors.white,
+                                color: fg,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              card.category,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
-                            ),
-                          ),
-                          Text(
-                            '•••• ${card.last4}',
-                            style: const TextStyle(fontSize: 14, letterSpacing: 2, color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
                 const SizedBox(height: 16),
 
                 // Codice da mostrare (sempre bianco, serve allo scanner)

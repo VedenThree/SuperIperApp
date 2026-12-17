@@ -3,7 +3,7 @@ import 'package:superiper_app/models/loyalty_card.dart';
 import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/data/stores.dart';
 import 'package:superiper_app/widgets/homepage/scanner_page.dart';
-import 'package:superiper_app/widgets/homepage/store_badge.dart';
+import 'package:superiper_app/widgets/homepage/store_logo.dart';
 import 'package:superiper_app/widgets/homepage/store_picker.dart';
 import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
 
@@ -225,7 +225,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
                 builder: (context, _) => _Preview(
                   store: _selectedStore,
                   name: _name,
-                  category: _category,
                   color: _cardColor,
                 ),
               ),
@@ -415,41 +414,34 @@ class _CloseButton extends StatelessWidget {
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({required this.store, required this.name, required this.category, required this.color});
+  const _Preview({required this.store, required this.name, required this.color});
 
   final Store? store;
   final String name;
-  final String category;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final fg = onCardColor(color);
     return Container(
       height: 108,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(20),
+        border: isLightCard(color) ? Border.all(color: Theme.of(context).colorScheme.outline) : null,
+      ),
+      child: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              StoreBadge(store: store, name: name, size: 34),
-              const Text('Anteprima', style: TextStyle(fontSize: 12, color: Colors.white70)),
-            ],
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 72, vertical: 20),
+              child: StoreLogo(store: store, name: name, background: color),
+            ),
           ),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name.isEmpty ? 'Nome negozio' : name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
-                ),
-              ),
-              Text(category, style: const TextStyle(fontSize: 12, color: Colors.white70)),
-            ],
+          Positioned(
+            top: 10,
+            right: 14,
+            child: Text('Anteprima', style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.7))),
           ),
         ],
       ),

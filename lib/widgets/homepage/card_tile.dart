@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/widgets/homepage/store_badge.dart';
+import 'package:superiper_app/widgets/homepage/store_logo.dart';
 
+/// Carta nella Home: si vede solo il logo del negozio sul suo colore.
 class CardTile extends StatelessWidget {
   const CardTile({
     super.key,
@@ -18,54 +19,35 @@ class CardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const white = Colors.white;
-    const faded = Color(0xE0FFFFFF);
+    final color = card.displayColor;
+    final radius = BorderRadius.circular(favorite ? 20 : 18);
 
-    return Material(
-      color: card.displayColor,
-      borderRadius: BorderRadius.circular(favorite ? 20 : 18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: EdgeInsets.all(favorite ? 16 : 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  StoreBadge(store: card.store, name: card.name, size: favorite ? 34 : 30),
-                  if (favorite)
-                    const Icon(Icons.star_rounded, size: 20, color: white)
-                  else
-                    Text(card.last4, style: const TextStyle(fontSize: 11, letterSpacing: 1, color: faded)),
-                ],
+    return Semantics(
+      label: card.name,
+      button: true,
+      child: Material(
+        color: color,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          // le carte chiare hanno un bordo, per staccarsi dallo sfondo della pagina
+          side: isLightCard(color)
+              ? BorderSide(color: Theme.of(context).colorScheme.outline)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: favorite ? 22 : 18, vertical: favorite ? 20 : 16),
+            child: Center(
+              child: StoreLogo(
+                store: card.store,
+                name: card.name,
+                background: color,
+                textSize: favorite ? 20 : 18,
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: favorite ? 16 : 14,
-                      fontWeight: FontWeight.w700,
-                      color: white,
-                    ),
-                  ),
-                  Text(
-                    favorite ? '•••• ${card.last4}' : card.category,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, letterSpacing: favorite ? 1 : 0, color: faded),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
