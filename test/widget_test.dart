@@ -8,6 +8,7 @@ import 'package:superiper_app/main.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
 import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/router/router.dart';
+import 'package:superiper_app/theme/theme.dart';
 
 /// Repository in memoria: nei test il database sqflite non è disponibile.
 class MemoryCardRepository extends CardRepository {
@@ -150,12 +151,14 @@ void main() {
     expect(matchStoreByName('leroy merlin')?.id, 'leroy_merlin');
     expect(matchStoreByName('Iperal'), isNull);
     expect(matchStoreByName('Natura Bio'), isNull);
+    expect(matchStoreByName('Basko')?.id, 'basko');
+    expect(matchStoreByName('Eni Live')?.id, 'eni');
   });
 
   test('Ogni negozio ha un id unico e una categoria valida', () {
     expect(stores.map((s) => s.id).toSet().length, stores.length);
     for (final s in stores) {
-      expect(['Spesa', 'Farmacia', 'Abbigliamento', 'Casa', 'Altro'], contains(s.category), reason: s.id);
+      expect(cardCategories, contains(s.category), reason: s.id);
     }
   });
 

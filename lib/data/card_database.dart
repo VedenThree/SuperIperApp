@@ -8,7 +8,7 @@ class CardDatabase {
   static final CardDatabase instance = CardDatabase._();
 
   static const String _databaseName = 'ards.db';
-  static const int _databaseVersion = 4;
+  static const int _databaseVersion = 5;
 
   Database? _database;
 
@@ -60,15 +60,20 @@ class CardDatabase {
           await db.execute('ALTER TABLE cards ADD COLUMN store_id TEXT');
           await _linkStores(db);
         }
+        if (oldVersion >= 4 && oldVersion < 5) {
+          // aggiunti Basko e i distributori di carburante
+          await _linkStores(db);
+        }
       },
     );
 
     return _database!;
   }
 
-  // collega le carte salvate prima dell'elenco dei negozi, in base al nome
+  // collega al negozio, in base al nome, le carte che non ne hanno uno:
+  // da rieseguire (con una nuova versione) quando si aggiungono negozi all'elenco
   static Future<void> _linkStores(Database db) async {
-    final rows = await db.query('cards', columns: ['id', 'name']);
+    final rows = await db.query('cards', columns: ['id', 'name'], where: 'store_id IS NULL');
     for (final r in rows) {
       final store = matchStoreByName(r['name'] as String);
       if (store == null) continue;

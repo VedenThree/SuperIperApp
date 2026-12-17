@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/data/stores.dart';
 import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/widgets/homepage/store_badge.dart';
+import 'package:superiper_app/widgets/homepage/store_logo.dart';
 
 /// Scelta fatta nel selettore: [store] è null per "Altro negozio".
 typedef StoreChoice = ({Store? store});
@@ -110,27 +110,20 @@ class _StorePickerState extends State<_StorePicker> {
                 children: [
                   for (final s in _filtered)
                     _StoreRow(
-                      leading: s.logo != null
-                          ? StoreBadge(store: s, name: s.name, size: 34)
-                          : Container(
-                              width: 68,
-                              height: 34,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: s.color, borderRadius: BorderRadius.circular(10)),
-                              child: Text(
-                                s.initial,
-                                style: titleFont(size: 17, color: Colors.white),
-                              ),
-                            ),
+                      leading: _MiniCard(store: s),
                       title: s.name,
                       subtitle: s.category,
                       selected: s == widget.selected,
                       onTap: () => Navigator.of(context).pop<StoreChoice>((store: s)),
                     ),
                   _StoreRow(
-                    leading: SizedBox(
-                      width: 68,
-                      height: 34,
+                    leading: Container(
+                      width: 72,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.outline),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       child: Icon(Icons.add_business_outlined, color: colors.onSurfaceVariant),
                     ),
                     title: 'Altro negozio',
@@ -176,14 +169,7 @@ class _StoreRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(
             children: [
-              // il logo sta su fondo bianco: un bordo lo stacca dal tema chiaro
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: colors.outline),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: leading,
-              ),
+              leading,
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -202,6 +188,28 @@ class _StoreRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Piccola carta con il logo sul colore del negozio, come nella Home.
+class _MiniCard extends StatelessWidget {
+  const _MiniCard({required this.store});
+
+  final Store store;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 72,
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: store.color,
+        borderRadius: BorderRadius.circular(10),
+        border: isLightCard(store.color) ? Border.all(color: Theme.of(context).colorScheme.outline) : null,
+      ),
+      child: StoreLogo(store: store, name: store.name, background: store.color, textSize: 11),
     );
   }
 }
