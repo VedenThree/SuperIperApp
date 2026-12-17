@@ -74,4 +74,4 @@ const cardColors = [
   Color(0xFF3D6B1F), // Bosco
 ];
 
-const cardCategories = ['Spesa', 'Farmacia', 'Abbigliamento', 'Casa', 'Altro'];
+const cardCategories = ['Spesa', 'Farmacia', 'Abbigliamento', 'Casa', 'Carburante', 'Altro'];
