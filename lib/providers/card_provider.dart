@@ -44,30 +44,11 @@ class CardProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> updateCard(
-    String originalCode, {
-    String? name,
-    String? code,
-    String? category,
-    String? holder,
-    String? type,
-    String? barcodeFormat,
-    Color? color,
-    bool? isFavorite,
-  }) async {
+  /// Sostituisce la carta con codice [originalCode] con [updated].
+  Future<void> updateCard(String originalCode, LoyaltyCard updated) async {
     final i = _cards.indexWhere((c) => c.code == originalCode);
     if (i == -1) return;
 
-    final updated = _cards[i].copyWith(
-      name: name,
-      code: code,
-      category: category,
-      holder: holder,
-      type: type,
-      barcodeFormat: barcodeFormat,
-      color: color,
-      isFavorite: isFavorite,
-    );
     await _repository.update(originalCode, updated);
     _cards[i] = updated;
     notifyListeners();
