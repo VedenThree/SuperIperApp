@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:superiper_app/data/stores.dart';
+
+// valore segnaposto per distinguere "non cambiare" da "togli il negozio"
+const Object _keep = Object();
 
 class LoyaltyCard {
   final String name;
@@ -7,6 +11,11 @@ class LoyaltyCard {
   final String holder;
   final String type;
   final String barcodeFormat;
+
+  /// Negozio dell'elenco; null per "Altro negozio".
+  final String? storeId;
+
+  /// Colore scelto a mano, usato solo per "Altro negozio".
   final Color color;
   final DateTime? addedAt;
   final bool isFavorite;
@@ -18,10 +27,16 @@ class LoyaltyCard {
     this.holder = '',
     this.type = 'Carta fedeltà',
     this.barcodeFormat = 'CODE_128',
+    this.storeId,
     this.color = const Color(0xFF0B7A65),
     this.addedAt,
     this.isFavorite = false,
   });
+
+  Store? get store => storeById(storeId);
+
+  /// Colore con cui disegnare la carta: quello del negozio, se c'è.
+  Color get displayColor => store?.color ?? color;
 
   String get initial => name.isEmpty ? '?' : name[0].toUpperCase();
 
@@ -37,6 +52,7 @@ class LoyaltyCard {
     String? holder,
     String? type,
     String? barcodeFormat,
+    Object? storeId = _keep,
     Color? color,
     bool? isFavorite,
   }) {
@@ -47,6 +63,7 @@ class LoyaltyCard {
       holder: holder ?? this.holder,
       type: type ?? this.type,
       barcodeFormat: barcodeFormat ?? this.barcodeFormat,
+      storeId: identical(storeId, _keep) ? this.storeId : storeId as String?,
       color: color ?? this.color,
       addedAt: addedAt,
       isFavorite: isFavorite ?? this.isFavorite,

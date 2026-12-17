@@ -7,7 +7,7 @@ import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/utils/brightness.dart';
 import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
-import 'package:superiper_app/widgets/homepage/monogram.dart';
+import 'package:superiper_app/widgets/homepage/store_badge.dart';
 import 'package:superiper_app/widgets/settings/utils/brightness.dart';
 
 Future<void> showCardDetailsSheet(
@@ -50,15 +50,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
   void _edit(BuildContext context, LoyaltyCard card) async {
     final edited = await showAddCardSheet(context, card: card);
     if (edited == null) return;
-    provider.updateCard(
-      card.code,
-      name: edited.name,
-      code: edited.code,
-      category: edited.category,
-      holder: edited.holder,
-      color: edited.color,
-      barcodeFormat: edited.barcodeFormat,
-    );
+    provider.updateCard(card.code, edited);
     setState(() => _code = edited.code);
   }
 
@@ -150,7 +142,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: card.color,
+                    color: card.displayColor,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Column(
@@ -158,7 +150,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                     children: [
                       Row(
                         children: [
-                          Monogram(letter: card.initial, size: 44),
+                          StoreBadge(store: card.store, name: card.name, size: 44),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

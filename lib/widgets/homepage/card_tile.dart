@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/widgets/homepage/monogram.dart';
+import 'package:superiper_app/widgets/homepage/store_badge.dart';
 
 class CardTile extends StatelessWidget {
   const CardTile({
@@ -22,7 +22,7 @@ class CardTile extends StatelessWidget {
     const faded = Color(0xE0FFFFFF);
 
     return Material(
-      color: card.color,
+      color: card.displayColor,
       borderRadius: BorderRadius.circular(favorite ? 20 : 18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -37,7 +37,7 @@ class CardTile extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Monogram(letter: card.initial, size: favorite ? 34 : 30),
+                  StoreBadge(store: card.store, name: card.name, size: favorite ? 34 : 30),
                   if (favorite)
                     const Icon(Icons.star_rounded, size: 20, color: white)
                   else

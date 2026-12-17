@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Quanto l'utente deve restare sul codice prima della conferma automatica.
-const _holdDuration = Duration(milliseconds: 2500);
+const _holdDuration = Duration(milliseconds: 800);
 
 /// Senza letture per questo tempo il codice è considerato perso.
 const _lostTimeout = Duration(milliseconds: 800);

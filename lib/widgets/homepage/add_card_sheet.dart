@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:superiper_app/models/loyalty_card.dart';
 import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/widgets/homepage/monogram.dart';
+import 'package:superiper_app/data/stores.dart';
 import 'package:superiper_app/widgets/homepage/scanner_page.dart';
+import 'package:superiper_app/widgets/homepage/store_badge.dart';
+import 'package:superiper_app/widgets/homepage/store_picker.dart';
 import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
 
 /// Apre il popup dal basso. Restituisce la carta, o null se chiuso.
@@ -36,7 +38,12 @@ class AddCardSheet extends StatefulWidget {
 }
 
 class _AddCardSheetState extends State<AddCardSheet> {
-  late final _store = TextEditingController(text: widget.card?.name ?? '');
+  // negozio dell'elenco; se è null e [_other] è vero, è un "Altro negozio"
+  late Store? _selectedStore = widget.card?.store;
+  late bool _other = widget.card != null && widget.card!.store == null;
+
+  // nome scritto a mano, solo per "Altro negozio"
+  late final _store = TextEditingController(text: _other ? widget.card!.name : '');
   late final _number = TextEditingController(text: widget.card?.code ?? '');
   late final _holder = TextEditingController(
     text: widget.card?.holder ?? defaultHolderName.value,
@@ -81,8 +88,25 @@ class _AddCardSheetState extends State<AddCardSheet> {
   String get _format =>
       _number.text.trim() == _scannedValue ? _barcodeFormat : 'CODE_128';
 
+  String get _name => _selectedStore?.name ?? _store.text.trim();
+
+  Color get _cardColor => _selectedStore?.color ?? _color;
+
   bool get _canSubmit =>
-      _store.text.trim().isNotEmpty && _number.text.trim().isNotEmpty;
+      (_selectedStore != null || (_other && _store.text.trim().isNotEmpty)) &&
+      _number.text.trim().isNotEmpty;
+
+  Future<void> _pickStore() async {
+    FocusScope.of(context).unfocus();
+    final choice = await showStorePicker(context, selected: _selectedStore);
+    if (choice == null || !mounted) return;
+    setState(() {
+      _selectedStore = choice.store;
+      _other = choice.store == null;
+      // la categoria del negozio è solo una proposta: si può cambiare
+      if (choice.store != null) _category = choice.store!.category;
+    });
+  }
 
   @override
   void dispose() {
@@ -96,18 +120,20 @@ class _AddCardSheetState extends State<AddCardSheet> {
     final old = widget.card;
     final card = old == null
         ? LoyaltyCard(
-            name: _store.text.trim(),
+            name: _name,
             code: _number.text.trim(),
             category: _category,
+            storeId: _selectedStore?.id,
             color: _color,
             holder: _holder.text.trim(),
             barcodeFormat: _format,
             addedAt: DateTime.now(),
           )
         : old.copyWith(
-            name: _store.text.trim(),
+            name: _name,
             code: _number.text.trim(),
             category: _category,
+            storeId: _selectedStore?.id,
             color: _color,
             holder: _holder.text.trim(),
             barcodeFormat: _format,
@@ -197,31 +223,54 @@ class _AddCardSheetState extends State<AddCardSheet> {
               ListenableBuilder(
                 listenable: _store,
                 builder: (context, _) => _Preview(
-                  name: _store.text.trim(),
+                  store: _selectedStore,
+                  name: _name,
                   category: _category,
-                  color: _color,
+                  color: _cardColor,
                 ),
               ),
               const SizedBox(height: 16),
 
-              // Dati della carta
+              // Negozio (obbligatorio)
               _Field(
-                label: 'Nome del negozio',
-                child: _FieldBox(
-                  icon: Icons.storefront_outlined,
-                  child: TextField(
-                    controller: _store,
-                    textCapitalization: TextCapitalization.words,
-                    cursorColor: colors.primary,
-                    style: valueStyle,
-                    decoration: InputDecoration.collapsed(
-                      hintText: 'Es. Natura Bio',
-                      hintStyle: hintStyle,
+                label: 'Negozio',
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _pickStore,
+                    child: _FieldBox(
+                      icon: Icons.expand_more_rounded,
+                      child: Text(
+                        _selectedStore?.name ?? (_other ? 'Altro negozio' : 'Scegli il negozio'),
+                        style: _selectedStore != null || _other ? valueStyle : hintStyle,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
+
+              if (_other) ...[
+                _Field(
+                  label: 'Nome del negozio',
+                  child: _FieldBox(
+                    icon: Icons.storefront_outlined,
+                    child: TextField(
+                      controller: _store,
+                      textCapitalization: TextCapitalization.words,
+                      cursorColor: colors.primary,
+                      style: valueStyle,
+                      decoration: InputDecoration.collapsed(
+                        hintText: 'Es. Natura Bio',
+                        hintStyle: hintStyle,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               _Field(
                 label: 'Numero della carta',
                 child: _FieldBox(
@@ -275,22 +324,25 @@ class _AddCardSheetState extends State<AddCardSheet> {
               ),
               const SizedBox(height: 14),
 
-              // Colore
-              _Field(
-                label: 'Colore',
-                child: Wrap(
-                  spacing: 10,
-                  children: [
-                    for (final c in cardColors)
-                      _Swatch(
-                        color: c,
-                        selected: c == _color,
-                        onTap: () => setState(() => _color = c),
-                      ),
-                  ],
+              // Colore: per i negozi dell'elenco è quello del negozio
+              if (_other) ...[
+                _Field(
+                  label: 'Colore',
+                  child: Wrap(
+                    spacing: 10,
+                    children: [
+                      for (final c in cardColors)
+                        _Swatch(
+                          color: c,
+                          selected: c == _color,
+                          onTap: () => setState(() => _color = c),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 14),
+              ],
+              const SizedBox(height: 10),
 
               // Azione principale
               ListenableBuilder(
@@ -363,15 +415,15 @@ class _CloseButton extends StatelessWidget {
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({required this.name, required this.category, required this.color});
+  const _Preview({required this.store, required this.name, required this.category, required this.color});
 
+  final Store? store;
   final String name;
   final String category;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
     return Container(
       height: 108,
       padding: const EdgeInsets.all(16),
@@ -382,7 +434,7 @@ class _Preview extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Monogram(letter: initial, size: 34),
+              StoreBadge(store: store, name: name, size: 34),
               const Text('Anteprima', style: TextStyle(fontSize: 12, color: Colors.white70)),
             ],
           ),

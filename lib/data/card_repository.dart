@@ -21,6 +21,7 @@ class CardRepository {
             barcodeFormat: r['barcode_format'] as String,
             category: r['category'] as String,
             holder: r['holder'] as String,
+            storeId: r['store_id'] as String?,
             color: Color(r['color'] as int),
             addedAt: DateTime.parse(r['created_at'] as String),
             isFavorite: (r['is_favorite'] as int) == 1,
@@ -35,6 +36,7 @@ class CardRepository {
     'barcode_format': c.barcodeFormat,
     'category': c.category,
     'holder': c.holder,
+    'store_id': c.storeId,
     'color': c.color.toARGB32(),
     'is_favorite': c.isFavorite ? 1 : 0,
   };

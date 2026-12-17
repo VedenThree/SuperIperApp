@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:superiper_app/data/stores.dart';
 
 class CardDatabase {
   CardDatabase._();
@@ -7,7 +8,7 @@ class CardDatabase {
   static final CardDatabase instance = CardDatabase._();
 
   static const String _databaseName = 'ards.db';
-  static const int _databaseVersion = 3;
+  static const int _databaseVersion = 4;
 
   Database? _database;
 
@@ -34,6 +35,7 @@ class CardDatabase {
         holder TEXT NOT NULL DEFAULT '',
         is_favorite INTEGER NOT NULL DEFAULT 0,
         color INTEGER NOT NULL DEFAULT 4278942309,
+        store_id TEXT,
         UNIQUE(barcode, barcode_format)
       )
     ''');
@@ -53,9 +55,29 @@ class CardDatabase {
             'ALTER TABLE cards ADD COLUMN color INTEGER NOT NULL DEFAULT 4278942309',
           );
         }
+        if (oldVersion < 4) {
+          // negozio della carta (null = "Altro negozio")
+          await db.execute('ALTER TABLE cards ADD COLUMN store_id TEXT');
+          await _linkStores(db);
+        }
       },
     );
 
     return _database!;
+  }
+
+  // collega le carte salvate prima dell'elenco dei negozi, in base al nome
+  static Future<void> _linkStores(Database db) async {
+    final rows = await db.query('cards', columns: ['id', 'name']);
+    for (final r in rows) {
+      final store = matchStoreByName(r['name'] as String);
+      if (store == null) continue;
+      await db.update(
+        'cards',
+        {'store_id': store.id, 'name': store.name},
+        where: 'id = ?',
+        whereArgs: [r['id']],
+      );
+    }
   }
 }
