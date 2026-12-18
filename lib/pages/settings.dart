@@ -50,6 +50,22 @@ class Settings extends StatelessWidget {
               ),
             ],
           ),
+          SettingsGroup(
+            title: 'Supporta il progetto',
+            children: [
+              SettingTile(
+                title: 'Fai una donazione',
+                subtitle: 'Aiutaci a far crescere l\'app',
+                icon: Icons.favorite_outline_rounded,
+                // TODO: collegare le donazioni (Play Store o sito esterno)
+                onTap: () => ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(content: Text('Le donazioni arriveranno presto')),
+                  ),
+              ),
+            ],
+          ),
 
           // Informazioni sull'app
           Padding(

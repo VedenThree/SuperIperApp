@@ -8,6 +8,7 @@ class SettingTile extends StatelessWidget {
     required this.icon,
     this.rowChild,
     this.columnChild,
+    this.onTap,
   });
 
   final String title;
@@ -15,6 +16,7 @@ class SettingTile extends StatelessWidget {
   final IconData icon;
   final Widget? rowChild; // a destra di titolo/sottotitolo
   final Widget? columnChild; // sotto titolo/sottotitolo
+  final VoidCallback? onTap; // se presente la riga è toccabile, con la freccia a destra
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,10 @@ class SettingTile extends StatelessWidget {
       ],
     );
 
-    return Padding(
+    final trailing = rowChild ??
+        (onTap != null ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant) : null);
+
+    final content = Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +60,7 @@ class SettingTile extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               Expanded(child: header),
-              if (rowChild != null) ...[const SizedBox(width: 12), rowChild!],
+              if (trailing != null) ...[const SizedBox(width: 12), trailing],
             ],
           ),
           if (columnChild != null) ...[
@@ -64,6 +69,14 @@ class SettingTile extends StatelessWidget {
           ],
         ],
       ),
+    );
+
+    if (onTap == null) return content;
+
+    // Material trasparente: l'effetto al tocco si vede sopra lo sfondo del gruppo
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(onTap: onTap, child: content),
     );
   }
 }
