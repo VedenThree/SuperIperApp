@@ -27,6 +27,7 @@ class SettingsGroup extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
+            clipBehavior: Clip.antiAlias, // l'effetto al tocco segue gli angoli arrotondati
             decoration: BoxDecoration(
               color: cs.surface,
               borderRadius: BorderRadius.circular(20),
