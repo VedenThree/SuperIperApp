@@ -7,6 +7,7 @@ import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/utils/brightness.dart';
 import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
+import 'package:superiper_app/widgets/homepage/card_barcode.dart';
 import 'package:superiper_app/widgets/homepage/store_logo.dart';
 import 'package:superiper_app/widgets/settings/utils/brightness.dart';
 
@@ -203,13 +204,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                       SizedBox(
                         width: isSquare ? 150 : 268,
                         height: isSquare ? 150 : 76,
-                        child: BarcodeWidget(
-                          barcode: barcode,
-                          data: data,
-                          drawText: false,
-                          color: Colors.black,
-                          backgroundColor: Colors.white,
-                        ),
+                        child: CardBarcode(barcode: barcode, data: data),
                       ),
                       const SizedBox(height: 10),
                       Text(
