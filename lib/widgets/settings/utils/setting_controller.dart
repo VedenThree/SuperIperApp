@@ -11,6 +11,7 @@ class SettingController extends ChangeNotifier {
   static const _kTheme = 'theme_mode';
   static const _kHolder = 'default_holder';
   static const _kAutoMaxBrightness = 'auto_max_brightness';
+  static const _kKeepScreenOn = 'keep_screen_on';
 
   final SharedPreferences _prefs;
   ThemeMode _themeMode;
@@ -19,6 +20,7 @@ class SettingController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   String get defaultHolder => _defaultHolder;
   bool get autoMaxBrightness => _prefs.getBool(_kAutoMaxBrightness) ?? false;
+  bool get keepScreenOn => _prefs.getBool(_kKeepScreenOn) ?? true;
 
   static Future<SettingController> load() async =>
       SettingController(await SharedPreferences.getInstance());
@@ -38,4 +40,7 @@ class SettingController extends ChangeNotifier {
 
   Future<void> setAutoMaxBrightness(bool value) =>
       _prefs.setBool(_kAutoMaxBrightness, value);
+
+  Future<void> setKeepScreenOn(bool value) =>
+      _prefs.setBool(_kKeepScreenOn, value);
 }
