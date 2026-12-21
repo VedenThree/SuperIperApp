@@ -66,7 +66,8 @@ class CardDatabase {
           await _linkStores(db);
         }
         if (oldVersion < 6) {
-          // numero stampato sulla carta, se diverso dal codice a barre
+          // colonna non più usata (il numero stampato a mano è stato tolto):
+          // resta per non dover riportare indietro la versione del database
           await db.execute(
             "ALTER TABLE cards ADD COLUMN printed_number TEXT NOT NULL DEFAULT ''",
           );

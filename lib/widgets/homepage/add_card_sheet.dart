@@ -45,7 +45,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
   // nome scritto a mano, solo per "Altro negozio"
   late final _store = TextEditingController(text: _other ? widget.card!.name : '');
   late final _number = TextEditingController(text: widget.card?.code ?? '');
-  late final _printed = TextEditingController(text: widget.card?.printedNumber ?? '');
   late final _holder = TextEditingController(
     text: widget.card?.holder ?? defaultHolderName.value,
   );
@@ -113,7 +112,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
   void dispose() {
     _store.dispose();
     _number.dispose();
-    _printed.dispose();
     _holder.dispose();
     super.dispose();
   }
@@ -129,7 +127,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
             color: _color,
             holder: _holder.text.trim(),
             barcodeFormat: _format,
-            printedNumber: _printed.text.trim(),
             addedAt: DateTime.now(),
           )
         : old.copyWith(
@@ -140,7 +137,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
             color: _color,
             holder: _holder.text.trim(),
             barcodeFormat: _format,
-            printedNumber: _printed.text.trim(),
           );
     Navigator.of(context).pop(card);
   }
@@ -285,23 +281,6 @@ class _AddCardSheetState extends State<AddCardSheet> {
                     style: valueStyle.copyWith(letterSpacing: 1),
                     decoration: InputDecoration.collapsed(
                       hintText: '9820 4512 7308 64',
-                      hintStyle: hintStyle,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _Field(
-                label: 'Numero stampato (facoltativo)',
-                child: _FieldBox(
-                  icon: Icons.pin_outlined,
-                  child: TextField(
-                    controller: _printed,
-                    keyboardType: TextInputType.number,
-                    cursorColor: colors.primary,
-                    style: valueStyle.copyWith(letterSpacing: 1),
-                    decoration: InputDecoration.collapsed(
-                      hintText: 'Solo se diverso dal codice a barre',
                       hintStyle: hintStyle,
                     ),
                   ),
