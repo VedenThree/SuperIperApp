@@ -211,7 +211,7 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        displayedNumber(card),
+                        groupCode(card.code, card.barcodeFormat),
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w600,
@@ -346,14 +346,6 @@ Barcode barcodeForFormat(String format, String data) {
   };
 
   return barcode.isValid(data) ? barcode : Barcode.code128();
-}
-
-/// Il numero da mostrare sotto il codice a barre: quello stampato sulla
-/// carta se è stato inserito, altrimenti il contenuto del codice a barre.
-String displayedNumber(LoyaltyCard card) {
-  final printed = card.printedNumber.trim();
-  if (printed.isNotEmpty) return printed;
-  return groupCode(card.code, card.barcodeFormat);
 }
 
 /// Il codice diviso come è stampato sulla carta per i formati a lunghezza
