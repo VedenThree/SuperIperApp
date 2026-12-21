@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/widgets/settings/utils/brightness.dart';
+import 'package:fedeltea/widgets/settings/utils/brightness.dart';
 
 class BrightnessSelector extends StatelessWidget {
   const BrightnessSelector({super.key});

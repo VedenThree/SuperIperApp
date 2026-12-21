@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/data/stores.dart';
+import 'package:fedeltea/data/stores.dart';
 
 // valore segnaposto per distinguere "non cambiare" da "togli il negozio"
 const Object _keep = Object();

@@ -1,0 +1,16 @@
+# Icona dell'app. Le immagini in assets/icon/ sono ricavate da
+# assets/brand/fedeltea_icon.svg. Per rigenerare le icone:
+#   dart pub global activate flutter_launcher_icons
+#   dart pub global run flutter_launcher_icons
+# (non è una dipendenza del progetto perché va in conflitto con flutter_svg)
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path_android: "assets/icon/icon.png"
+  image_path_ios: "assets/icon/icon_ios.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "assets/icon/adaptive_bg.png"
+  adaptive_icon_foreground: "assets/icon/adaptive_fg.png"
+  # l'immagine ha già i margini giusti per le icone adattive
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 21

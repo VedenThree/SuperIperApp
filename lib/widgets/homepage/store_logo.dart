@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/data/stores.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/data/stores.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 /// Vero se la carta è chiara: sopra servono testo e icone scuri.
 bool isLightCard(Color background) => background.computeLuminance() > 0.45;

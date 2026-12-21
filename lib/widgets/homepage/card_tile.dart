@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/widgets/homepage/store_logo.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
+import 'package:fedeltea/widgets/homepage/store_logo.dart';
 
 /// Carta nella Home: si vede solo il logo del negozio sul suo colore.
 class CardTile extends StatelessWidget {

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:superiper_app/pages/settings.dart';
-import 'package:superiper_app/widgets/settings/utils/keep_screen_on.dart';
+import 'package:fedeltea/pages/settings.dart';
+import 'package:fedeltea/widgets/settings/utils/keep_screen_on.dart';
 
 void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   PackageInfo.setMockInitialValues(
     appName: 'FedelTea',
-    packageName: 'com.example.superiper_app',
+    packageName: 'com.vedenthree.fedeltea',
     version: '1.2.3',
     buildNumber: '4',
     buildSignature: '',

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
+import 'package:fedeltea/widgets/settings/utils/default_holder_controller.dart';
 
 class DefaultHolderSelector extends StatelessWidget {
   const DefaultHolderSelector({super.key});

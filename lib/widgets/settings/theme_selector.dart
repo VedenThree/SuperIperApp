@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/theme/theme_controller.dart';
+import 'package:fedeltea/theme/theme_controller.dart';
 
 class ThemeSelector extends StatelessWidget {
   const ThemeSelector({super.key});

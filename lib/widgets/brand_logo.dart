@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 class BrandIcon extends StatelessWidget {
   const BrandIcon({super.key, this.size = 36});

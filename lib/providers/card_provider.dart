@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/data/card_repository.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
+import 'package:fedeltea/data/card_repository.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
 
 class CardProvider extends ChangeNotifier {
   CardProvider({CardRepository? repository})

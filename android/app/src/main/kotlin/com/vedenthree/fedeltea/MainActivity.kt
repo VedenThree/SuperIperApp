@@ -1,4 +1,4 @@
-package com.example.superiper_app
+package com.vedenthree.fedeltea
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,7 +1,7 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:superiper_app/widgets/homepage/card_barcode.dart';
+import 'package:fedeltea/widgets/homepage/card_barcode.dart';
 
 void main() {
   const size = Size(268, 76);
