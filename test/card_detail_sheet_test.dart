@@ -1,5 +1,6 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:superiper_app/models/loyalty_card.dart';
 import 'package:superiper_app/widgets/homepage/card_detail_sheet.dart';
 
 void main() {
@@ -30,5 +31,20 @@ void main() {
     expect(groupCode('12345678', 'ean8'), '1234 5678');
     expect(groupCode('123456789012', 'upcA'), '1 23456 78901 2');
     expect(groupCode('123456789', 'CODE_128'), '1234 5678 9');
+  });
+
+  test('il numero stampato, se presente, sostituisce quello del codice', () {
+    const q8 = LoyaltyCard(
+      name: 'Q8',
+      code: '0405768687904',
+      barcodeFormat: 'ean13',
+      printedNumber: '5768687901',
+    );
+    expect(displayedNumber(q8), '5768687901');
+    // il codice a barre resta quello letto dalla carta
+    expect(barcodeForFormat(q8.barcodeFormat, q8.code).name, 'EAN 13');
+
+    expect(displayedNumber(const LoyaltyCard(name: 'X', code: code, barcodeFormat: 'ean13')),
+        '0 470230 083621');
   });
 }

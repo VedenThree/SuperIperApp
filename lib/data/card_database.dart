@@ -8,7 +8,7 @@ class CardDatabase {
   static final CardDatabase instance = CardDatabase._();
 
   static const String _databaseName = 'ards.db';
-  static const int _databaseVersion = 5;
+  static const int _databaseVersion = 6;
 
   Database? _database;
 
@@ -36,6 +36,7 @@ class CardDatabase {
         is_favorite INTEGER NOT NULL DEFAULT 0,
         color INTEGER NOT NULL DEFAULT 4278942309,
         store_id TEXT,
+        printed_number TEXT NOT NULL DEFAULT '',
         UNIQUE(barcode, barcode_format)
       )
     ''');
@@ -63,6 +64,12 @@ class CardDatabase {
         if (oldVersion >= 4 && oldVersion < 5) {
           // aggiunti Basko e i distributori di carburante
           await _linkStores(db);
+        }
+        if (oldVersion < 6) {
+          // numero stampato sulla carta, se diverso dal codice a barre
+          await db.execute(
+            "ALTER TABLE cards ADD COLUMN printed_number TEXT NOT NULL DEFAULT ''",
+          );
         }
       },
     );

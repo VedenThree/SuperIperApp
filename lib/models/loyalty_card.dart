@@ -12,6 +12,10 @@ class LoyaltyCard {
   final String type;
   final String barcodeFormat;
 
+  /// Numero stampato sulla carta, se è diverso dal contenuto del codice a
+  /// barre (es. Q8). Vuoto se coincide.
+  final String printedNumber;
+
   /// Negozio dell'elenco; null per "Altro negozio".
   final String? storeId;
 
@@ -27,6 +31,7 @@ class LoyaltyCard {
     this.holder = '',
     this.type = 'Carta fedeltà',
     this.barcodeFormat = 'CODE_128',
+    this.printedNumber = '',
     this.storeId,
     this.color = const Color(0xFF0B7A65),
     this.addedAt,
@@ -52,6 +57,7 @@ class LoyaltyCard {
     String? holder,
     String? type,
     String? barcodeFormat,
+    String? printedNumber,
     Object? storeId = _keep,
     Color? color,
     bool? isFavorite,
@@ -63,6 +69,7 @@ class LoyaltyCard {
       holder: holder ?? this.holder,
       type: type ?? this.type,
       barcodeFormat: barcodeFormat ?? this.barcodeFormat,
+      printedNumber: printedNumber ?? this.printedNumber,
       storeId: identical(storeId, _keep) ? this.storeId : storeId as String?,
       color: color ?? this.color,
       addedAt: addedAt,
