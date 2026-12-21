@@ -1,4 +1,4 @@
-# superiper_app
+# FedelTea
 
 A new Flutter project.
 

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:superiper_app/widgets/homepage/scanner_page.dart';
+import 'package:fedeltea/widgets/homepage/scanner_page.dart';
 
 void main() {
   test('UPC-A a 12 cifre riprende lo zero iniziale come EAN-13', () {

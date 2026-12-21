@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 class StandardAppBar extends StatelessWidget implements PreferredSizeWidget {
   const StandardAppBar({

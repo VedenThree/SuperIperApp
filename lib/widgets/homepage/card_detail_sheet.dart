@@ -2,15 +2,15 @@ import 'dart:math' show min;
 
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/providers/card_provider.dart';
-import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/utils/brightness.dart';
-import 'package:superiper_app/utils/keep_screen_on.dart';
-import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
-import 'package:superiper_app/widgets/homepage/card_barcode.dart';
-import 'package:superiper_app/widgets/homepage/store_logo.dart';
-import 'package:superiper_app/widgets/settings/utils/brightness.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
+import 'package:fedeltea/providers/card_provider.dart';
+import 'package:fedeltea/theme/theme.dart';
+import 'package:fedeltea/utils/brightness.dart';
+import 'package:fedeltea/utils/keep_screen_on.dart';
+import 'package:fedeltea/widgets/homepage/add_card_sheet.dart';
+import 'package:fedeltea/widgets/homepage/card_barcode.dart';
+import 'package:fedeltea/widgets/homepage/store_logo.dart';
+import 'package:fedeltea/widgets/settings/utils/brightness.dart';
 
 Future<void> showCardDetailsSheet(
   BuildContext context,

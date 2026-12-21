@@ -1,6 +1,6 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:superiper_app/widgets/homepage/card_detail_sheet.dart';
+import 'package:fedeltea/widgets/homepage/card_detail_sheet.dart';
 
 void main() {
   const code = '0470230083621';

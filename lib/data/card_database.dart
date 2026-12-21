@@ -1,6 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:superiper_app/data/stores.dart';
+import 'package:fedeltea/data/stores.dart';
 
 class CardDatabase {
   CardDatabase._();

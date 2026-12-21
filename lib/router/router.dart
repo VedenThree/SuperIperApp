@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/pages/homepage.dart';
-import 'package:superiper_app/pages/settings.dart';
-import 'package:superiper_app/providers/card_provider.dart';
-import 'package:superiper_app/shell.dart';
+import 'package:fedeltea/pages/homepage.dart';
+import 'package:fedeltea/pages/settings.dart';
+import 'package:fedeltea/providers/card_provider.dart';
+import 'package:fedeltea/shell.dart';
 
 class AppRoutes {
   static const root = '/';

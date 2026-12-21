@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:superiper_app/pages/privacy.dart';
-import 'package:superiper_app/widgets/app_bar.dart';
-import 'package:superiper_app/widgets/brand_logo.dart';
-import 'package:superiper_app/widgets/settings/brightness_selector.dart';
-import 'package:superiper_app/widgets/settings/keep_screen_on_selector.dart';
-import 'package:superiper_app/widgets/settings/setting_group.dart';
-import 'package:superiper_app/widgets/settings/setting_tile.dart';
-import 'package:superiper_app/widgets/settings/theme_selector.dart';
-import 'package:superiper_app/widgets/settings/default_holder_selector.dart';
+import 'package:fedeltea/pages/privacy.dart';
+import 'package:fedeltea/widgets/app_bar.dart';
+import 'package:fedeltea/widgets/brand_logo.dart';
+import 'package:fedeltea/widgets/settings/brightness_selector.dart';
+import 'package:fedeltea/widgets/settings/keep_screen_on_selector.dart';
+import 'package:fedeltea/widgets/settings/setting_group.dart';
+import 'package:fedeltea/widgets/settings/setting_tile.dart';
+import 'package:fedeltea/widgets/settings/theme_selector.dart';
+import 'package:fedeltea/widgets/settings/default_holder_selector.dart';
 
 /// Versione dell'app letta dal pubspec (es. "1.0.0"); null se non disponibile.
 Future<String?> _appVersion() => PackageInfo.fromPlatform()

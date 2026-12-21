@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/router/router.dart';
-import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/theme/theme_controller.dart';
-import 'package:superiper_app/widgets/settings/utils/brightness.dart';
-import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
-import 'package:superiper_app/widgets/settings/utils/keep_screen_on.dart';
-import 'package:superiper_app/widgets/settings/utils/setting_controller.dart';
+import 'package:fedeltea/router/router.dart';
+import 'package:fedeltea/theme/theme.dart';
+import 'package:fedeltea/theme/theme_controller.dart';
+import 'package:fedeltea/widgets/settings/utils/brightness.dart';
+import 'package:fedeltea/widgets/settings/utils/default_holder_controller.dart';
+import 'package:fedeltea/widgets/settings/utils/keep_screen_on.dart';
+import 'package:fedeltea/widgets/settings/utils/setting_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

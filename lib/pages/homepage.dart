@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/providers/card_provider.dart';
-import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/widgets/brand_logo.dart';
-import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
-import 'package:superiper_app/widgets/homepage/card_detail_sheet.dart';
-import 'package:superiper_app/widgets/homepage/card_grid.dart';
-import 'package:superiper_app/widgets/homepage/card_search_bar.dart';
-import 'package:superiper_app/widgets/homepage/card_tile.dart';
-import 'package:superiper_app/widgets/homepage/category_chips.dart';
-import 'package:superiper_app/widgets/homepage/empty_wallet.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
+import 'package:fedeltea/providers/card_provider.dart';
+import 'package:fedeltea/theme/theme.dart';
+import 'package:fedeltea/widgets/brand_logo.dart';
+import 'package:fedeltea/widgets/homepage/add_card_sheet.dart';
+import 'package:fedeltea/widgets/homepage/card_detail_sheet.dart';
+import 'package:fedeltea/widgets/homepage/card_grid.dart';
+import 'package:fedeltea/widgets/homepage/card_search_bar.dart';
+import 'package:fedeltea/widgets/homepage/card_tile.dart';
+import 'package:fedeltea/widgets/homepage/category_chips.dart';
+import 'package:fedeltea/widgets/homepage/empty_wallet.dart';
 
 class HomePage extends StatefulWidget {
   final CardProvider cardProvider;

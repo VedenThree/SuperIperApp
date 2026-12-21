@@ -1,7 +1,7 @@
 import 'dart:math' show pi;
 
 import 'package:flutter/material.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 /// Schermata mostrata quando non c'è ancora nessuna carta
 class EmptyWallet extends StatelessWidget {

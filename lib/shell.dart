@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/router/router.dart';
-import 'package:superiper_app/widgets/bottom_bar.dart';
-import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
+import 'package:fedeltea/router/router.dart';
+import 'package:fedeltea/widgets/bottom_bar.dart';
+import 'package:fedeltea/widgets/homepage/add_card_sheet.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});

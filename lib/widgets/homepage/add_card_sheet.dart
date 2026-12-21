@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/data/stores.dart';
-import 'package:superiper_app/widgets/homepage/scanner_page.dart';
-import 'package:superiper_app/widgets/homepage/store_logo.dart';
-import 'package:superiper_app/widgets/homepage/store_picker.dart';
-import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
+import 'package:fedeltea/theme/theme.dart';
+import 'package:fedeltea/data/stores.dart';
+import 'package:fedeltea/widgets/homepage/scanner_page.dart';
+import 'package:fedeltea/widgets/homepage/store_logo.dart';
+import 'package:fedeltea/widgets/homepage/store_picker.dart';
+import 'package:fedeltea/widgets/settings/utils/default_holder_controller.dart';
 
 /// Apre il popup dal basso. Restituisce la carta, o null se chiuso.
 /// Se [card] è passata, il popup serve a modificarla.

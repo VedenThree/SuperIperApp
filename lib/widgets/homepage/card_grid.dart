@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
 import 'card_tile.dart';
 
 class CardGrid extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/data/stores.dart';
-import 'package:superiper_app/theme/theme.dart';
-import 'package:superiper_app/widgets/homepage/store_logo.dart';
+import 'package:fedeltea/data/stores.dart';
+import 'package:fedeltea/theme/theme.dart';
+import 'package:fedeltea/widgets/homepage/store_logo.dart';
 
 /// Scelta fatta nel selettore: [store] è null per "Altro negozio".
 typedef StoreChoice = ({Store? store});

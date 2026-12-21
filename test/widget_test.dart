@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:superiper_app/data/card_repository.dart';
-import 'package:superiper_app/data/stores.dart';
-import 'package:superiper_app/main.dart';
-import 'package:superiper_app/models/loyalty_card.dart';
-import 'package:superiper_app/providers/card_provider.dart';
-import 'package:superiper_app/router/router.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/data/card_repository.dart';
+import 'package:fedeltea/data/stores.dart';
+import 'package:fedeltea/main.dart';
+import 'package:fedeltea/models/loyalty_card.dart';
+import 'package:fedeltea/providers/card_provider.dart';
+import 'package:fedeltea/router/router.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 /// Repository in memoria: nei test il database sqflite non è disponibile.
 class MemoryCardRepository extends CardRepository {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superiper_app/theme/theme.dart';
+import 'package:fedeltea/theme/theme.dart';
 
 /// Informativa sulla privacy, mostrata dalle impostazioni.
 class PrivacyPage extends StatelessWidget {
