@@ -4,6 +4,7 @@ import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/theme/theme_controller.dart';
 import 'package:superiper_app/widgets/settings/utils/brightness.dart';
 import 'package:superiper_app/widgets/settings/utils/default_holder_controller.dart';
+import 'package:superiper_app/widgets/settings/utils/keep_screen_on.dart';
 import 'package:superiper_app/widgets/settings/utils/setting_controller.dart';
 
 Future<void> main() async {
@@ -13,6 +14,7 @@ Future<void> main() async {
   themeMode.value = settings.themeMode;
   defaultHolderName.value = settings.defaultHolder;
   autoMaxBrightness.value = settings.autoMaxBrightness;
+  keepScreenOn.value = settings.keepScreenOn;
 
   themeMode.addListener(() => settings.setThemeMode(themeMode.value));
   defaultHolderName.addListener(
@@ -20,6 +22,9 @@ Future<void> main() async {
   );
   autoMaxBrightness.addListener(
     () => settings.setAutoMaxBrightness(autoMaxBrightness.value),
+  );
+  keepScreenOn.addListener(
+    () => settings.setKeepScreenOn(keepScreenOn.value),
   );
 
   runApp(MyApp());

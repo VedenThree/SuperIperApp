@@ -6,6 +6,7 @@ import 'package:superiper_app/models/loyalty_card.dart';
 import 'package:superiper_app/providers/card_provider.dart';
 import 'package:superiper_app/theme/theme.dart';
 import 'package:superiper_app/utils/brightness.dart';
+import 'package:superiper_app/utils/keep_screen_on.dart';
 import 'package:superiper_app/widgets/homepage/add_card_sheet.dart';
 import 'package:superiper_app/widgets/homepage/card_barcode.dart';
 import 'package:superiper_app/widgets/homepage/store_logo.dart';
@@ -17,6 +18,7 @@ Future<void> showCardDetailsSheet(
   CardProvider provider,
 ) async {
   boostBrightnessIfEnabled();
+  keepScreenOnIfEnabled();
   await showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true, // copre anche la bottom bar della shell
@@ -30,6 +32,7 @@ Future<void> showCardDetailsSheet(
     builder: (_) => _CardDetailsSheet(code: card.code, provider: provider),
   );
   restoreBrightness();
+  releaseScreen();
 }
 
 class _CardDetailsSheet extends StatefulWidget {
