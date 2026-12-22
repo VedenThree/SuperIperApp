@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fedeltea/models/loyalty_card.dart';
 import 'package:fedeltea/theme/theme.dart';
 import 'package:fedeltea/data/stores.dart';
+import 'package:fedeltea/widgets/homepage/gallery_scan.dart';
 import 'package:fedeltea/widgets/homepage/scanner_page.dart';
 import 'package:fedeltea/widgets/homepage/store_logo.dart';
 import 'package:fedeltea/widgets/homepage/store_picker.dart';
@@ -25,7 +26,7 @@ Future<LoyaltyCard?> showAddCardSheet(
   );
 }
 
-enum _InputMode { scan, manual }
+enum _InputMode { scan, gallery, manual }
 
 class AddCardSheet extends StatefulWidget {
   const AddCardSheet({super.key, this.card, this.scan = false});
@@ -81,6 +82,21 @@ class _AddCardSheetState extends State<AddCardSheet> {
       _number.text = result['barcode']!;
       _scannedValue = result['barcode'];
       _barcodeFormat = result['format'] ?? 'CODE_128';
+    });
+  }
+
+  Future<void> _fromGallery() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _mode = _InputMode.gallery);
+    final code = await scanFromGallery(context);
+    if (!mounted) return;
+
+    setState(() {
+      _mode = _InputMode.manual;
+      if (code == null) return;
+      _number.text = code.value;
+      _scannedValue = code.value;
+      _barcodeFormat = code.format;
     });
   }
 
@@ -203,6 +219,15 @@ class _AddCardSheetState extends State<AddCardSheet> {
                         icon: Icons.document_scanner_outlined,
                         selected: _mode == _InputMode.scan,
                         onTap: _scan,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _Segment(
+                        label: 'Galleria',
+                        icon: Icons.photo_library_outlined,
+                        selected: _mode == _InputMode.gallery,
+                        onTap: _fromGallery,
                       ),
                     ),
                     const SizedBox(width: 4),
