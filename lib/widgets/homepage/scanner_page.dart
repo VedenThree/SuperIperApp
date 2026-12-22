@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:fedeltea/widgets/homepage/gallery_scan.dart';
 
 /// Quanto l'utente deve restare sul codice prima della conferma automatica.
 const _holdDuration = Duration(milliseconds: 800);
@@ -104,6 +105,24 @@ class _ScannerPageState extends State<ScannerPage>
     Navigator.of(context).pop({'barcode': code.value, 'format': code.format});
   }
 
+  Future<void> _fromGallery() async {
+    if (_confirmed) return;
+    _lostTimer?.cancel();
+    _reset();
+    await _controller.stop();
+
+    if (!mounted) return;
+    final code = await scanFromGallery(context);
+    if (!mounted) return;
+
+    if (code == null) {
+      await _controller.start();
+      return;
+    }
+    _confirmed = true;
+    Navigator.of(context).pop({'barcode': code.value, 'format': code.format});
+  }
+
   @override
   void dispose() {
     _lostTimer?.cancel();
@@ -177,6 +196,11 @@ class _ScannerPageState extends State<ScannerPage>
       appBar: AppBar(
         title: const Text('Scansiona carta'),
         actions: [
+          IconButton(
+            tooltip: 'Scegli una foto dalla galleria',
+            onPressed: _fromGallery,
+            icon: const Icon(Icons.photo_library_outlined),
+          ),
           IconButton(
             tooltip: 'Attiva o disattiva il flash',
             onPressed: () => _controller.toggleTorch(),
