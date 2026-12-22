@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fedeltea/models/loyalty_card.dart';
 import 'package:fedeltea/theme/theme.dart';
-import 'package:fedeltea/utils/card_share.dart';
 import 'package:fedeltea/data/stores.dart';
 import 'package:fedeltea/widgets/homepage/gallery_scan.dart';
 import 'package:fedeltea/widgets/homepage/scanner_page.dart';
@@ -93,49 +92,12 @@ class _AddCardSheetState extends State<AddCardSheet> {
     _applyCode(code.value, code.format);
   }
 
-  /// Usa il codice letto: se è il QR di una carta condivisa compila tutto
-  /// il modulo, altrimenti solo il numero.
+  /// Usa il codice letto come numero della carta.
   void _applyCode(String value, String format) {
-    if (!isSharedCard(value)) {
-      setState(() {
-        _number.text = value;
-        _scannedValue = value;
-        _barcodeFormat = format;
-      });
-      return;
-    }
-
-    final shared = decodeSharedCard(value);
-    if (shared == null) {
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Carta non letta'),
-          content: const Text(
-            'Questa carta è stata condivisa da una versione più nuova di '
-            'FedelTea. Aggiorna l\'app e riprova.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
     setState(() {
-      _selectedStore = shared.store;
-      _other = shared.store == null;
-      _store.text = _other ? shared.name : '';
-      _number.text = shared.code;
-      _scannedValue = shared.code;
-      _barcodeFormat = shared.barcodeFormat;
-      _holder.text = shared.holder;
-      _category = shared.category;
-      _color = shared.color;
+      _number.text = value;
+      _scannedValue = value;
+      _barcodeFormat = format;
     });
   }
 
