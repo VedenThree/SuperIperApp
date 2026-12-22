@@ -9,6 +9,7 @@ import 'package:fedeltea/utils/brightness.dart';
 import 'package:fedeltea/utils/keep_screen_on.dart';
 import 'package:fedeltea/widgets/homepage/add_card_sheet.dart';
 import 'package:fedeltea/widgets/homepage/card_barcode.dart';
+import 'package:fedeltea/widgets/homepage/share_card_sheet.dart';
 import 'package:fedeltea/widgets/homepage/store_logo.dart';
 import 'package:fedeltea/widgets/settings/utils/brightness.dart';
 
@@ -273,6 +274,22 @@ class _CardDetailsSheetState extends State<_CardDetailsSheet> {
                     style: FilledButton.styleFrom(
                       backgroundColor: colors.secondary,
                       foregroundColor: colors.onSecondary,
+                      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: () => showShareCardSheet(context, card),
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                    label: const Text('Condividi carta'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.onSurface,
+                      side: BorderSide(color: colors.outline),
                       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),

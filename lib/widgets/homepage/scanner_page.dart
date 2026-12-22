@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:fedeltea/utils/card_share.dart';
 import 'package:fedeltea/widgets/homepage/gallery_scan.dart';
 
 /// Quanto l'utente deve restare sul codice prima della conferma automatica.
@@ -131,6 +132,14 @@ class _ScannerPageState extends State<ScannerPage>
     super.dispose();
   }
 
+  /// Per una carta condivisa il negozio e l'intestatario, non il testo del QR.
+  String _describe(String value) {
+    if (!isSharedCard(value)) return value;
+    final card = decodeSharedCard(value);
+    if (card == null) return 'Carta di una versione più nuova di FedelTea';
+    return card.holder.isEmpty ? card.name : '${card.name} · ${card.holder}';
+  }
+
   Widget _buildPanel(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -155,14 +164,16 @@ class _ScannerPageState extends State<ScannerPage>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Codice rilevato',
+                      isSharedCard(code.value)
+                          ? 'Carta condivisa'
+                          : 'Codice rilevato',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      code.value,
+                      _describe(code.value),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.titleMedium?.copyWith(
